@@ -2,12 +2,13 @@
 const experiences = [
   {
     company: "Amazon",
-    logoBg: "bg-stone-900 dark:bg-stone-800",
+    logo: "/amazon.svg",
+    logoBg: "bg-white",
     roles: [
       {
         title: "Software Development Engineer Intern",
         team: "Builder Foundations GRID",
-        period: "Incoming: June 2027",
+        period: "June 2027",
         location: "Vancouver, BC, Canada",
         type: "Internship",
         badge: "Incoming",
@@ -84,10 +85,7 @@ function getSkillClass(skill) {
                   <div class="hidden sm:flex flex-shrink-0 w-[42px] flex-col items-center">
                     {roleIdx === 0 ? (
                       <div class={`relative z-10 w-[42px] h-[42px] rounded-xl ${exp.logoBg} flex items-center justify-center shadow-md group-hover:scale-110 transition-transform duration-300 p-1.5`}>
-                        {exp.logo
-                          ? <img src={exp.logo} alt={exp.company} class="w-full h-full object-contain" />
-                          : <span class="text-lg font-bold text-white">{exp.company[0]}</span>
-                        }
+                        <img src={exp.logo} alt={exp.company} class="w-full h-full object-contain" />
                       </div>
                     ) : (
                       <div class="relative z-10 w-3 h-3 rounded-full bg-stone-300 dark:bg-stone-600 mt-3.5" />
