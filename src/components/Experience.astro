@@ -1,6 +1,24 @@
 ---
 const experiences = [
   {
+    company: "Amazon",
+    logoBg: "bg-stone-900 dark:bg-stone-800",
+    roles: [
+      {
+        title: "Software Development Engineer Intern",
+        team: "Builder Foundations GRID",
+        period: "Incoming: June 2027",
+        location: "Vancouver, BC, Canada",
+        type: "Internship",
+        badge: "Incoming",
+        bullets: [
+          "Joining the Builder Foundations GRID team, running Amazon's hosting platform for Prime, Alexa, and Kindle"
+        ],
+        skills: []
+      }
+    ]
+  },
+  {
     company: "Tenstorrent",
     logo: "/tenstorrent.jpeg",
     logoBg: "bg-white",
@@ -12,11 +30,13 @@ const experiences = [
         location: "Toronto, ON, Canada",
         type: "Internship",
         highlight: true,
+        badge: "Current Role",
         bullets: [
           "Contributed to a C++ disaggregated LLM inference engine and the tt-mlir compiler stack for PyTorch/JAX",
-          "Deployed Tenstorrent's first disaggregated speculative decoding setup for Kimi K2.7 with a DFlash draft model on 20 decode and 8 prefill nodes via NVIDIA Dynamo's router, hardening it for its production launch on OpenRouter",
-          "Implemented engine-side multi-token prediction (MTP) speculative decoding for models like DeepSeek and GLM to speed up token generation, defining an interface with kernel developers for lookahead tokens in MTP prefill",
+          "Deployed disaggregated speculative decoding for Kimi K2.7 with a DFlash draft model on 20 decode and 8 prefill nodes via NVIDIA Dynamo, assisting in its OpenRouter launch as Tenstorrent's first revenue-generating model",
+          "Implemented engine-side multi-token prediction (MTP) for models like DeepSeek and GLM, defining a tile-aligned lookahead token interface with kernel developers, used in GLM's release peaking at $5K/day in revenue",
           "Designed a feature enabling prefix caching for linear attention models like Kimi K3, migrating recurrent state snapshots across device memory, host memory, and a global key-value store to reduce TTFT on shared prefixes",
+          "Unblocked a runtime upgrade in tt-mlir by constant-folding isFinite on integer tensors at compile time",
           "Developed and extended multi-host distributed runtime systems, using Slurm to orchestrate multi-node jobs and integrating performance profiling tools"
         ],
         skills: ["C++", "Python", "MLIR", "PyTorch", "Slurm"]
@@ -64,7 +84,10 @@ function getSkillClass(skill) {
                   <div class="hidden sm:flex flex-shrink-0 w-[42px] flex-col items-center">
                     {roleIdx === 0 ? (
                       <div class={`relative z-10 w-[42px] h-[42px] rounded-xl ${exp.logoBg} flex items-center justify-center shadow-md group-hover:scale-110 transition-transform duration-300 p-1.5`}>
-                        <img src={exp.logo} alt={exp.company} class="w-full h-full object-contain" />
+                        {exp.logo
+                          ? <img src={exp.logo} alt={exp.company} class="w-full h-full object-contain" />
+                          : <span class="text-lg font-bold text-white">{exp.company[0]}</span>
+                        }
                       </div>
                     ) : (
                       <div class="relative z-10 w-3 h-3 rounded-full bg-stone-300 dark:bg-stone-600 mt-3.5" />
@@ -79,10 +102,10 @@ function getSkillClass(skill) {
                       : 'bg-white dark:bg-stone-900/80 border-stone-200/50 dark:border-stone-800/50',
                   ]}>
 
-                    {role.highlight && (
+                    {role.badge && (
                       <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 mb-3">
                         <span class="w-1 h-1 rounded-full bg-indigo-500 animate-pulse"></span>
-                        Current Role
+                        {role.badge}
                       </div>
                     )}
 
@@ -117,13 +140,15 @@ function getSkillClass(skill) {
                       ))}
                     </ul>
 
-                    <div class="mt-4 flex flex-wrap gap-1.5">
-                      {role.skills.map((skill) => (
-                        <span class={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getSkillClass(skill)}`}>
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
+                    {role.skills.length > 0 && (
+                      <div class="mt-4 flex flex-wrap gap-1.5">
+                        {role.skills.map((skill) => (
+                          <span class={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getSkillClass(skill)}`}>
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
