@@ -7,14 +7,11 @@ const experiences = [
     roles: [
       {
         title: "Software Development Engineer Intern",
-        team: "Builder Foundations GRID",
         period: "June 2027",
         location: "Vancouver, BC, Canada",
         type: "Internship",
         badge: "Incoming",
-        bullets: [
-          "Joining the Builder Foundations GRID team, running Amazon's hosting platform for Prime, Alexa, and Kindle"
-        ],
+        bullets: [],
         skills: []
       }
     ]
@@ -114,8 +111,12 @@ function getSkillClass(skill) {
                         </h3>
                         <p class="text-sm text-stone-500 dark:text-stone-400 mt-0.5">
                           <span class="font-medium text-stone-700 dark:text-stone-300">{exp.company}</span>
-                          <span class="mx-1.5 text-stone-300 dark:text-stone-600">/</span>
-                          {role.team}
+                          {role.team && (
+                            <>
+                              <span class="mx-1.5 text-stone-300 dark:text-stone-600">/</span>
+                              {role.team}
+                            </>
+                          )}
                         </p>
                       </div>
 
@@ -130,13 +131,15 @@ function getSkillClass(skill) {
                       <span>{role.type}</span>
                     </div>
 
-                    <ul class="mt-4 space-y-2">
-                      {role.bullets.map((b) => (
-                        <li class="text-sm text-stone-600 dark:text-stone-300">
-                          → {b}
-                        </li>
-                      ))}
-                    </ul>
+                    {role.bullets.length > 0 && (
+                      <ul class="mt-4 space-y-2">
+                        {role.bullets.map((b) => (
+                          <li class="text-sm text-stone-600 dark:text-stone-300">
+                            → {b}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
                     {role.skills.length > 0 && (
                       <div class="mt-4 flex flex-wrap gap-1.5">
