@@ -1087,7 +1087,31 @@ export function buildCity(scene) {
     lit.box(gx - 1.6, 4.2, gz + 1.9, 0.15, 0.6, 0.15, 0x333).box(gx + 1.6, 4.2, gz + 1.9, 0.15, 0.6, 0.15, 0x333);
     document.fonts && document.fonts.ready.then(() => gym.userData.redraw());
     // houses + trees
-    for (const [i, j] of [[0, 7], [1, 7], [2, 7], [0, 9], [1, 9], [2, 9]]) {
+    // clan war base (tile 2,9): stone wall ring, a keep with a banner, a cannon that fires, a pile of loot
+    const cx = tc(2), cz = tc(9), wallC = 0x6d6a72, wallD = 0x4d4a54;
+    lit.box(cx, 0, cz, 9.6, 0.12, 9.6, 0x1f3a28);
+    for (const s of [-1, 1]) {
+      lit.box(cx, 0, cz + s * 3.9, 8.2, 0.9, 0.6, wallC).box(cx + s * 3.9, 0, cz, 0.6, 0.9, 8.2, wallC);
+      for (let k = -3; k <= 3; k++) lit.box(cx + k * 1.2, 0.9, cz + s * 3.9, 0.45, 0.35, 0.6, wallD).box(cx + s * 3.9, 0.9, cz + k * 1.2, 0.6, 0.35, 0.45, wallD);
+    }
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { lit.box(cx + sx * 3.9, 0, cz + sz * 3.9, 1.1, 1.6, 1.1, wallD); glo.box(cx + sx * 3.9, 1.6, cz + sz * 3.9, 0.25, 0.35, 0.25, 0xffa040); addLight(cx + sx * 3.9, 2.1, cz + sz * 3.9, 0xff9a40, 2.6); }
+    lit.box(cx - 0.8, 0.12, cz - 0.9, 2.8, 3.4, 2.8, 0x8a8078);
+    lit.prism(cx - 0.8, 3.52, cz - 0.9, 3, 1.5, 3, 0x7a3036);
+    lit.box(cx - 0.8, 5, cz - 0.9, 0.1, 1.8, 0.1, 0x333333);
+    glo.box(cx - 0.3, 6, cz - 0.9, 1, 0.65, 0.05, 0xff8a3a);
+    for (const wx of [-1.4, -0.2]) glo.box(cx + wx, 1.7, cz + 0.52, 0.4, 0.6, 0.06, 0xffc070);
+    addLight(cx - 0.3, 6.3, cz - 0.9, 0xff8a3a, 2);
+    glo.box(cx - 0.8, 0.12, cz + 0.52, 0.8, 1.2, 0.06, 0xffb060);
+    // cannon on a timber mount, aimed out over the wall; the muzzle light blinks like it's firing
+    const cnx = cx + 1.9, cnz = cz + 1.7;
+    lit.box(cnx, 0.12, cnz, 1.1, 0.45, 1.1, 0x5a3a22);
+    lit.cbox(cnx + 0.25, 0.85, cnz + 0.35, 0.36, 0.36, 1.5, 0x26262c, 0.6, -0.35);
+    addLight(cnx + 0.72, 1.15, cnz + 1.05, 0xffa040, 2.6, 0.15);
+    // loot: gold bars stacked by the keep
+    for (let k = 0; k < 6; k++) glo.box(cx - 2.6 + (k % 3) * 0.42, 0.12 + Math.floor(k / 3) * 0.2, cz + 1.6 + (k % 2) * 0.1, 0.38, 0.18, 0.22, 0xffc840);
+    addLight(cx - 2.2, 0.6, cz + 1.7, 0xffd060, 2);
+    addPool(cx, cz, 5, [1, 0.8, 0.45]);
+    for (const [i, j] of [[0, 7], [1, 7], [2, 7], [0, 9], [1, 9]]) {
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         if (R() < 0.15) { lit.cone(tc(i) + sx * 2.2, 0, tc(j) + sz * 2.2, 1.2, 3, 5, 0x1d3a3a).box(tc(i) + sx * 2.2, 0, tc(j) + sz * 2.2, 0.3, 0.6, 0.3, 0x2a1e18); continue; }
         const w = 2.6 + R() * 0.8, d = 2.6 + R() * 0.8, h = 2.1 + R() * 1.2, ry = R() < 0.5 ? 0 : Math.PI / 2;
@@ -1102,6 +1126,7 @@ export function buildCity(scene) {
       { t: "Jason's place", s: 'desk lamp still on', p: [x, 13.5, z] },
       { t: 'Court', s: 'basketball', p: [bx, 6.5, bz] },
       { t: 'Gym', s: 'leg day', p: [gx, 7.5, gz] },
+      { t: 'War base', s: 'clash of clans', p: [cx - 0.8, 4.2, cz + 1.5] },
     ];
   }
 
