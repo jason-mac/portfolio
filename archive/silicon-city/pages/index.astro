@@ -1,0 +1,373 @@
+---
+// Silicon City: the 3D homepage. The old site lives at /classic.
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jason Mac</title>
+<link rel="icon" href="/favicon.ico?v=4" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+<meta name="description" content="Jason Mac, Computer Engineering at UBC. A sleeping AI chip rendered as a city at 2am.">
+<script is:inline>
+  // In-page error catcher: any error shows up as a red box (so screenshots expose it).
+  (function () {
+    function show(msg) {
+      if (!/[?&]debug/.test(location.search)) { console.error(msg); return; }
+      var b = document.getElementById('err');
+      if (!b) { b = document.createElement('pre'); b.id = 'err'; (document.body || document.documentElement).appendChild(b); }
+      b.style.display = 'block';
+      b.textContent += msg + '\n';
+    }
+    window.onerror = function (m, src, line, col, e) { show('Error: ' + m + ' @ ' + (src || '').split('/').pop() + ':' + line + ':' + col + (e && e.stack ? '\n' + e.stack.split('\n').slice(0, 4).join('\n') : '')); };
+    window.addEventListener('unhandledrejection', function (e) { show('Unhandled rejection: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
+    window.__showError = show;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style is:global>
+  :root {
+    --ink: #06070e;
+    --panel: rgba(8, 11, 24, 0.9);
+    --panel-2: rgba(14, 19, 38, 0.92);
+    --line: rgba(255, 184, 103, 0.22);
+    --line-2: rgba(111, 224, 214, 0.28);
+    --amber: #ffb867;
+    --amber-2: #ffd9a3;
+    --teal: #6fe0d6;
+    --text: #d9dbe7;
+    --muted: #8d92ab;
+    --pix: 'Silkscreen', 'Courier New', monospace;
+    --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--text); font-family: var(--mono); overflow: hidden; }
+  body { -webkit-font-smoothing: antialiased; }
+  a { color: var(--teal); text-underline-offset: 3px; }
+  a:hover { color: var(--amber-2); }
+  button { font: inherit; color: inherit; }
+
+  #c { position: fixed; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; outline: none; }
+  #c.hovering { cursor: pointer; }
+  #c.dragging { cursor: grabbing; }
+
+  /* ---------- top bar ---------- */
+  .top { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 18px; padding: 14px 20px; pointer-events: none;
+         background: linear-gradient(to bottom, rgba(5,6,14,0.75), rgba(5,6,14,0)); }
+  .top > * { pointer-events: auto; }
+  .brand { text-decoration: none; color: var(--amber); font-family: var(--pix); font-size: 17px; letter-spacing: 1px; line-height: 1; white-space: nowrap; }
+  .brand small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: 0.5px; margin-top: 5px; text-transform: lowercase; }
+  #nav { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+  #nav::-webkit-scrollbar { display: none; }
+  #nav button, .tbtn { background: none; border: 1px solid transparent; font-family: var(--pix); font-size: 11.5px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text); padding: 7px 10px; cursor: pointer; white-space: nowrap; border-radius: 2px; }
+  #nav button .k { color: var(--muted); margin-right: 5px; }
+  #nav button:hover, #nav button.hot { color: var(--amber-2); border-color: var(--line); background: rgba(255,184,103,0.06); }
+  #nav button[aria-current="true"] { color: var(--ink); background: var(--amber); border-color: var(--amber); }
+  #nav button[aria-current="true"] .k { color: rgba(0,0,0,0.5); }
+  .tbtn { color: var(--muted); border-color: rgba(255,255,255,0.08); }
+  .tbtn:hover { color: var(--teal); border-color: var(--line-2); }
+  .rbtn { margin-left: 8px; color: var(--ink); background: var(--teal); border-color: var(--teal); text-decoration: none; font-weight: 700; }
+  .rbtn:hover { color: var(--ink); background: var(--amber-2); border-color: var(--amber-2); }
+
+  /* ---------- district labels (in-world billboards) ---------- */
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+  .dl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer; background: rgba(7, 9, 20, 0.78); border: 1px solid var(--line); color: var(--amber-2);
+        font-family: var(--pix); font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; padding: 5px 8px 4px; white-space: nowrap; text-align: center; line-height: 1.15; transition: opacity .35s, border-color .2s, background .2s, color .2s; will-change: transform; }
+  .dl small { display: block; font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-transform: lowercase; letter-spacing: 0; }
+  .dl::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: linear-gradient(var(--line), transparent); }
+  .dl .num { color: var(--teal); margin-right: 4px; }
+  .dl:hover, .dl.hot { border-color: var(--teal); color: #fff; background: rgba(12, 32, 40, 0.88); box-shadow: 0 0 18px rgba(111,224,214,0.25); }
+  .dl.hide { opacity: 0; pointer-events: none; }
+  .sl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; font-family: var(--pix); font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text);
+        background: rgba(6, 8, 18, 0.72); border-left: 2px solid var(--teal); padding: 3px 7px 3px 6px; white-space: nowrap; text-decoration: none; transition: opacity .5s; line-height: 1.2; }
+  .sl em { font-style: normal; color: var(--amber); }
+  .sl small { display:block; font-family: var(--mono); font-size: 9.5px; text-transform: none; color: var(--muted); letter-spacing: 0; }
+  a.sl { color: var(--amber-2); border-left-color: var(--amber); cursor: pointer; }
+  a.sl:hover, button.sl:hover { background: rgba(255,184,103,0.16); color: #fff; }
+  button.sl { cursor: pointer; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; }
+  .sl.hide { opacity: 0; pointer-events: none; }
+
+  /* ---------- panel ---------- */
+  #panel { position: fixed; z-index: 15; top: 72px; right: 16px; bottom: 16px; width: 420px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04);
+           display: flex; flex-direction: column; transform: translateX(calc(100% + 40px)); opacity: 0; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #panel.open { transform: none; opacity: 1; }
+  #panel::before { content: ''; position: absolute; left: -1px; top: -1px; width: 22px; height: 22px; border-left: 2px solid var(--amber); border-top: 2px solid var(--amber); pointer-events: none; }
+  #panel::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 22px; height: 22px; border-right: 2px solid var(--teal); border-bottom: 2px solid var(--teal); pointer-events: none; }
+  .phead { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 8px 18px; border-bottom: 1px solid rgba(255,255,255,0.06); font-family: var(--pix); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .phead .coord { color: var(--teal); }
+  .close { background: none; border: 1px solid rgba(255,255,255,0.12); color: var(--text); width: 30px; height: 28px; cursor: pointer; font-family: var(--pix); font-size: 12px; }
+  .close:hover { border-color: var(--amber); color: var(--amber); }
+  .pscroll { overflow-y: auto; padding: 18px 20px 24px; flex: 1; scrollbar-width: thin; scrollbar-color: rgba(255,184,103,0.3) transparent; }
+  .pnav { display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.06); }
+  .pnav button { flex: 1; background: none; border: 0; padding: 11px 14px; font-family: var(--pix); font-size: 10.5px; text-transform: uppercase; color: var(--muted); cursor: pointer; letter-spacing: 0.4px; }
+  .pnav button:hover { color: var(--amber-2); background: rgba(255,184,103,0.06); }
+  .pnav button + button { border-left: 1px solid rgba(255,255,255,0.06); text-align: right; }
+
+  section[data-sec] { display: none; }
+  section[data-sec].show { display: block; animation: rise .55s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .kicker { font-family: var(--pix); font-size: 10px; color: var(--teal); text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 6px; }
+  section h2 { font-family: var(--pix); font-weight: 400; font-size: 26px; line-height: 1.05; color: var(--amber); margin: 0 0 14px; letter-spacing: 0.5px; }
+  section h3 { font-family: var(--mono); font-weight: 600; font-size: 15px; color: #fff; margin: 0; }
+  section p, section li { font-size: 13px; line-height: 1.6; }
+  section p { margin: 0 0 12px; }
+  section ul { margin: 8px 0 0; padding-left: 0; list-style: none; }
+  section li { position: relative; padding-left: 16px; margin-bottom: 7px; color: #c9ccda; }
+  section li::before { content: ''; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; background: var(--amber); opacity: 0.75; }
+  .card { border: 1px solid rgba(255,255,255,0.07); background: var(--panel-2); padding: 14px 14px 12px; margin: 0 0 12px; position: relative; transition: border-color .3s, box-shadow .3s; }
+  .card.flash { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal), 0 0 24px rgba(111,224,214,0.2); }
+  .card .when { font-family: var(--pix); font-size: 9.5px; color: var(--amber-2); text-transform: uppercase; white-space: nowrap; }
+  .card .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .card .role { color: var(--muted); font-size: 12px; margin: 3px 0 6px; }
+  .card.soon { border-style: dashed; border-color: rgba(255,184,103,0.3); }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+  .tags span { font-size: 10.5px; color: var(--teal); border: 1px solid var(--line-2); padding: 1px 6px; }
+  .glyph { font-family: var(--pix); font-size: 9.5px; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .legend { border-left: 2px solid var(--teal); padding: 8px 10px; background: rgba(111,224,214,0.05); font-size: 12px !important; color: #b9c2d0; }
+  .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 14px; }
+  .stat div { border: 1px solid rgba(255,255,255,0.07); padding: 7px 8px; background: rgba(255,255,255,0.02); }
+  .stat b { display: block; font-family: var(--pix); font-weight: 400; color: var(--amber); font-size: 14px; }
+  .stat span { font-size: 10.5px; color: var(--muted); }
+  .links a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.08); background: var(--panel-2); text-decoration: none; color: var(--text); font-size: 13px; transition: border-color .2s, background .2s; }
+  .links a b { font-family: var(--pix); font-weight: 400; font-size: 11px; color: var(--amber); text-transform: uppercase; min-width: 76px; }
+  .links a span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .links a i { font-style: normal; color: var(--teal); }
+  .links a:hover { border-color: var(--amber); background: rgba(255,184,103,0.07); }
+  .skills dt { font-family: var(--pix); font-size: 10px; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+  .skills dd { margin: 4px 0 0; }
+
+  /* ---------- home card ---------- */
+  #home { position: fixed; z-index: 10; left: 20px; bottom: 20px; width: 360px; background: var(--panel); border: 1px solid var(--line); padding: 16px 18px 14px; transition: opacity .6s, transform .6s cubic-bezier(.2,.8,.2,1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #home.hide { opacity: 0; transform: translateY(16px); pointer-events: none; }
+  #home h1 { font-family: var(--pix); font-weight: 400; font-size: 28px; color: var(--amber); margin: 0 0 4px; line-height: 1; }
+  #home p { font-size: 12.5px; line-height: 1.55; margin: 6px 0 0; color: #c4c8d6; }
+  #home .hint { font-family: var(--pix); font-size: 9.5px; color: var(--teal); text-transform: uppercase; margin-top: 10px; letter-spacing: 0.3px; }
+  #home .quick { display: flex; gap: 10px; margin-top: 10px; font-size: 12px; flex-wrap: wrap; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; z-index: 10; right: 20px; bottom: 20px; display: flex; gap: 10px; align-items: flex-end; transition: opacity .5s; pointer-events: none; }
+  #hud.dim { opacity: 0; }
+  .hudbox { background: rgba(6, 8, 18, 0.8); border: 1px solid rgba(111,224,214,0.22); padding: 8px 10px; font-family: var(--pix); font-size: 10px; color: var(--muted); text-transform: uppercase; line-height: 1.6; min-width: 168px; pointer-events: auto; }
+  .hudbox b { font-weight: 400; color: var(--teal); }
+  .hudbox .amb { color: var(--amber); }
+  .bars { display: inline-block; vertical-align: middle; height: 8px; width: 60px; background: repeating-linear-gradient(90deg, rgba(111,224,214,0.15) 0 3px, transparent 3px 5px); position: relative; margin-left: 4px; }
+  .bars i { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--teal) 0 3px, transparent 3px 5px); }
+  #mini { display: block; width: 132px; height: 132px; border: 1px solid rgba(255,184,103,0.25); background: rgba(6,8,18,0.8); cursor: pointer; pointer-events: auto; image-rendering: pixelated; }
+
+  #follow { position: fixed; z-index: 12; left: 50%; top: 76px; transform: translateX(-50%); background: rgba(6,8,18,0.86); border: 1px solid var(--teal); padding: 9px 12px 9px 14px; font-family: var(--pix); font-size: 10.5px; color: var(--text); text-transform: uppercase; display: none; align-items: center; gap: 14px; white-space: nowrap; }
+  #follow.on { display: flex; }
+  #follow b { font-weight: 400; color: var(--teal); }
+  #follow button { background: none; border: 1px solid rgba(255,255,255,0.2); padding: 4px 8px; font-family: var(--pix); font-size: 10px; cursor: pointer; text-transform: uppercase; }
+  #follow button:hover { border-color: var(--amber); color: var(--amber); }
+  #tip { position: fixed; z-index: 30; pointer-events: none; font-family: var(--pix); font-size: 10px; text-transform: uppercase; color: var(--teal); background: rgba(6,8,18,0.85); border: 1px solid var(--line-2); padding: 3px 6px; display: none; white-space: nowrap; }
+
+  /* ---------- intro ---------- */
+  #intro { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; pointer-events: none; transition: opacity 1.1s ease; }
+  #intro.gone { opacity: 0; }
+  #intro .t { text-align: center; }
+  #intro h1 { font-family: var(--pix); font-weight: 400; color: var(--amber); font-size: clamp(30px, 6vw, 64px); margin: 0; letter-spacing: 3px; text-shadow: 0 0 24px rgba(255,170,80,0.35); }
+  #intro p { font-family: var(--pix); color: var(--teal); font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin: 10px 0 0; }
+  #intro .boot { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 18px; min-height: 1.4em; text-transform: none; letter-spacing: 0; }
+
+  #err { position: fixed; z-index: 9999; left: 12px; top: 12px; right: 12px; max-height: 40vh; overflow: auto; margin: 0; padding: 10px 12px; background: #b3001b; color: #fff; font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; display: none; border: 2px solid #ff6070; }
+
+  /* ---------- plain text mode ---------- */
+  body.plain { overflow: auto; background: #080a14; }
+  body.plain #c, body.plain #labels, body.plain #hud, body.plain #home, body.plain #follow, body.plain #intro { display: none !important; }
+  body.plain .top { position: sticky; background: rgba(8,10,20,0.96); border-bottom: 1px solid var(--line); }
+  body.plain #nav { display: none; }
+  body.plain #panel { position: static; transform: none; opacity: 1; width: auto; max-width: 760px; margin: 24px auto 60px; border: 0; background: none; box-shadow: none; backdrop-filter: none; }
+  body.plain #panel::before, body.plain #panel::after, body.plain .phead, body.plain .pnav { display: none; }
+  body.plain .pscroll { overflow: visible; padding: 0 16px; }
+  body.plain section[data-sec] { display: block; margin-bottom: 44px; animation: none; }
+  body.plain section[data-sec="home"] { display: block; }
+  section[data-sec="home"] { display: none; }
+
+  @media (max-width: 760px) {
+    .top { padding: 10px 12px 18px; gap: 10px; flex-wrap: wrap; }
+    .brand { font-size: 14px; }
+    .brand small { font-size: 9.5px; }
+    #nav { order: 3; width: 100%; margin-left: 0; }
+    #nav button { font-size: 9.5px; padding: 6px 5px; letter-spacing: 0.2px; }
+    #nav button .k { display: none; }
+    .tbtn { margin-left: auto; font-size: 10px; padding: 5px 7px; }
+    .rbtn + .tbtn { margin-left: 6px; }
+    #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 54vh; transform: translateY(calc(100% + 30px)); }
+    #home { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 12px 14px; }
+    #home h1 { font-size: 22px; }
+    #home p { font-size: 12px; }
+    #hud { display: none; }
+    #follow { top: auto; bottom: 14px; font-size: 9.5px; }
+    .dl { font-size: 9.5px; padding: 4px 6px 3px; }
+    .dl small { display: none; }
+    .sl small { display: none; }
+    section h2 { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    section[data-sec].show { animation: none; }
+  }
+</style>
+</head>
+<body>
+<pre id="err"></pre>
+<canvas id="c" tabindex="0" aria-label="Silicon City: a low-poly AI accelerator die rendered as a city at night. Click a district to open it."></canvas>
+<div id="labels" aria-hidden="false"></div>
+
+<header class="top">
+  <a class="brand" href="?view=home" data-go="home">JASON MAC<small>silicon city · 02:00 am</small></a>
+  <nav id="nav" aria-label="Sections">
+    <button data-go="home"><span class="k">0</span>Home</button>
+    <button data-go="work"><span class="k">1</span>Work</button>
+    <button data-go="projects"><span class="k">2</span>Projects</button>
+    <button data-go="education"><span class="k">3</span>Education</button>
+    <button data-go="about"><span class="k">4</span>About</button>
+    <button data-go="contact"><span class="k">5</span>Contact</button>
+    <button data-go="compilers"><span class="k">6</span>Compilers</button>
+  </nav>
+  <a class="tbtn rbtn" href="/resume.pdf" target="_blank" rel="noopener">Resume · PDF</a>
+  <button class="tbtn" id="plainBtn" title="Read everything as plain text">Text mode</button>
+</header>
+
+<div id="home" class="hide">
+  <h1>Jason Mac</h1>
+  <p>Computer Engineering at UBC. Software engineer intern on AI inference at Tenstorrent. Into distributed systems, compilers, kernels and deep-learning architectures.</p>
+  <p>This is a sleeping AI chip at 2am. The cores are buildings and the network-on-chip is the streets. Each district is a section, so click one to fly there.</p>
+  <div class="hint">drag to orbit · scroll to zoom · click a light trail to ride it</div>
+  <div class="quick"><a href="mailto:jasonvanmac@gmail.com">email</a><a href="https://github.com/jason-mac" target="_blank" rel="noopener">github</a><a href="https://linkedin.com/in/jasonvanmac" target="_blank" rel="noopener">linkedin</a><a href="/resume.pdf" target="_blank" rel="noopener">resume.pdf</a><a href="/classic">classic site</a></div>
+</div>
+
+<aside id="panel" aria-label="Section content">
+  <div class="phead"><span id="pcoord" class="coord">district</span><button class="close" id="closeBtn" aria-label="Back to the city overview" title="Back to city (Esc)">✕</button></div>
+  <div class="pscroll" id="pscroll">
+
+    <section data-sec="home">
+      <h2>Jason Mac</h2>
+      <p>3rd-year Computer Engineering student at UBC (Vancouver), on the Dean's List with a GPA of 88.6%, graduating May 2028. Software Engineer Intern on AI inference at Tenstorrent, and incoming SDE intern at Amazon.</p>
+    </section>
+
+    <section data-sec="work" id="sec-work">
+      <p class="kicker">District 01 · Inference</p>
+      <h2>Work</h2>
+      <article class="card" id="card-tt">
+        <div class="row"><h3>Tenstorrent</h3><span class="when">May 2026 – Present</span></div>
+        <p class="role">Software Engineer Intern, AI Inference · Toronto</p>
+        <ul>
+          <li>Contributed to a C++ disaggregated LLM inference engine and the tt-mlir compiler stack for PyTorch/JAX.</li>
+          <li>Deployed disaggregated speculative decoding for Kimi K2.7 with a DFlash draft model on 20 decode and 8 prefill nodes via NVIDIA Dynamo. This helped with its OpenRouter launch as Tenstorrent's first revenue-generating model.</li>
+          <li>Implemented engine-side multi-token prediction (MTP) for DeepSeek and GLM, defining a tile-aligned lookahead token interface with kernel developers. It was used in GLM's release, which peaked at $5K/day in revenue.</li>
+          <li>Designed prefix caching for linear-attention models like Kimi K3, migrating recurrent-state snapshots across device memory, host memory and a global KV store to cut TTFT on shared prefixes.</li>
+          <li>Unblocked a tt-mlir runtime upgrade by constant-folding isFinite on integer tensors at compile time.</li>
+          <li>Extended multi-host distributed runtime systems, using Slurm for multi-node jobs, and integrated performance profiling tools.</li>
+        </ul>
+      </article>
+      <article class="card soon" id="card-amzn">
+        <div class="row"><h3>Amazon</h3><span class="when">Incoming</span></div>
+        <p class="role">Incoming Software Development Engineer Intern, AI Agent Labs · Vancouver</p>
+        <p style="margin:0">Will build distributed infrastructure for agentic AI systems across Amazon services.</p>
+      </article>
+      <p class="legend">In this district, the 8 tall towers are prefill nodes and the 20 low blocks are decode nodes, the same shape as the Kimi K2.7 deployment. The light arcs between them are KV-cache handoffs. The crane marks the Amazon site.</p>
+    </section>
+
+    <section data-sec="projects" id="sec-projects">
+      <p class="kicker">District 02 · Landmarks</p>
+      <h2>Projects</h2>
+      <article class="card" id="card-chat">
+        <span class="glyph">◆ the radio tower</span>
+        <div class="row"><h3>Real-Time Chat App</h3><a href="https://github.com/jason-mac/chat-app" target="_blank" rel="noopener">github ↗</a></div>
+        <p class="role" style="margin-top:6px">WebSockets, JWT auth and Argon2 password hashing.</p>
+        <div class="tags"><span>Rust</span><span>Axum</span><span>Tokio</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span></div>
+      </article>
+      <article class="card" id="card-lua">
+        <span class="glyph">◆ the stacked tower</span>
+        <div class="row"><h3>Lua Bytecode Compiler &amp; VM</h3><a href="https://github.com/jason-mac/lua-vm" target="_blank" rel="noopener">github ↗</a></div>
+        <p class="role" style="margin-top:6px">A recursive-descent parser builds an AST, which becomes bytecode via the visitor pattern. The stack VM has closures, lexical scoping, call frames and native bindings.</p>
+        <div class="tags"><span>C++</span></div>
+      </article>
+      <article class="card" id="card-tron">
+        <span class="glyph">◆ the arena</span>
+        <div class="row"><h3>Tron Light-Cycle Game</h3><a href="https://github.com/jason-mac/tron" target="_blank" rel="noopener">github ↗</a></div>
+        <p class="role" style="margin-top:6px">A 2-player game on a RISC-V softcore, with a memory-mapped VGA framebuffer, timer interrupts with inline asm, and hardware KEY interrupts.</p>
+        <div class="tags"><span>C</span><span>RISC-V</span><span>FPGA</span></div>
+      </article>
+      <p class="legend">The radio tower pulses like open sockets, the stacked tower pushes and pops call frames, and two light cycles race in the arena.</p>
+    </section>
+
+    <section data-sec="compilers" id="sec-compilers">
+      <p class="kicker">District 06 · The Compiler Works</p>
+      <h2>Compilers</h2>
+      <article class="card">
+        <span class="glyph">◆ the parser and its AST</span>
+        <div class="row"><h3>Lua Bytecode Compiler &amp; VM</h3><a href="https://github.com/jason-mac/lua-vm" target="_blank" rel="noopener">github ↗</a></div>
+        <p class="role" style="margin-top:6px">A lexer, a recursive-descent parser that builds an AST, and a visitor that emits bytecode for a stack VM with closures, lexical scoping and call frames.</p>
+        <div class="tags"><span>C++</span><span>Lua</span></div>
+      </article>
+      <p class="legend">Source rides the conveyor: the lexer cuts characters into tokens, the parser grows an AST (watch the visitor walk it node by node), and the lowering tower takes it from AST to IR to optimized assembly.</p>
+    </section>
+    <section data-sec="education" id="sec-education">
+      <p class="kicker">District 03 · UBC Campus</p>
+      <h2>Education</h2>
+      <article class="card">
+        <div class="row"><h3>University of British Columbia</h3><span class="when">Grad May 2028</span></div>
+        <p class="role">BASc Computer Engineering · Vancouver · 3rd year</p>
+        <div class="stat"><div><b>88.6%</b><span>GPA</span></div><div><b>Dean's</b><span>List</span></div><div><b>2028</b><span>May grad</span></div></div>
+        <span class="glyph">Coursework</span>
+        <div class="tags"><span>DS&amp;A</span><span>Database Systems</span><span>Computing Systems</span><span>Machine Learning</span></div>
+      </article>
+      <article class="card">
+        <div class="row"><h3>Douglas College</h3><span class="when">May 2024</span></div>
+        <p class="role">Engineering Associate · New Westminster · GPA 4.24 / 4.33</p>
+      </article>
+      <p class="legend">A pocket UBC: the Ladner Clock Tower, the fountain at Martha Piper Plaza, the old Main Library front of the Irving K. Barber Learning Centre, the Engineers' Cairn with its red E, and the MacLeod Building, home of Electrical &amp; Computer Engineering. The SRAM warehouses behind it blink as bits flip.</p>
+    </section>
+
+    <section data-sec="about" id="sec-about">
+      <p class="kicker">District 04 · Home Block</p>
+      <h2>About</h2>
+      <p>I'm Jason, a 3rd-year Computer Engineering student at UBC in Vancouver. I like the layers under the model: distributed systems, compilers, kernels and deep-learning architectures.</p>
+      <p>Away from the keyboard you'll find me at the gym, on a basketball court, or playing MapleStory and Clash of Clans.</p>
+      <dl class="skills card">
+        <dt>Languages</dt><dd class="tags"><span>C++</span><span>Python</span><span>C</span><span>Rust</span><span>SQL</span></dd>
+        <dt>Tools</dt><dd class="tags"><span>Linux</span><span>Git</span><span>GitHub Actions</span><span>CMake</span><span>Docker</span><span>Kubernetes</span><span>Slurm</span><span>etcd</span></dd>
+        <dt>Libraries</dt><dd class="tags"><span>PyTorch</span><span>MLIR</span><span>CUDA</span><span>MPI</span><span>Mooncake</span></dd>
+      </dl>
+      <p><a href="/resume.pdf" target="_blank" rel="noopener">Read the full resume (PDF) ↗</a></p>
+    </section>
+
+    <section data-sec="contact" id="sec-contact">
+      <p class="kicker">District 05 · I/O Harbor</p>
+      <h2>Contact</h2>
+      <p>Every packet leaves the chip through the I/O ring. Pick a pier.</p>
+      <div class="links">
+        <a href="mailto:jasonvanmac@gmail.com"><b>Email</b><span>jasonvanmac@gmail.com</span><i>→</i></a>
+        <a href="https://linkedin.com/in/jasonvanmac" target="_blank" rel="noopener"><b>LinkedIn</b><span>linkedin.com/in/jasonvanmac</span><i>↗</i></a>
+        <a href="https://github.com/jason-mac" target="_blank" rel="noopener"><b>GitHub</b><span>github.com/jason-mac</span><i>↗</i></a>
+        <a href="/resume.pdf" target="_blank" rel="noopener"><b>Resume</b><span>resume.pdf</span><i>↗</i></a>
+      </div>
+    </section>
+
+  </div>
+  <div class="pnav"><button id="prevBtn">← prev</button><button id="nextBtn">next →</button></div>
+</aside>
+
+<div id="hud">
+  <div class="hudbox" id="hudbox">
+    <div><span id="clock">02:00 am</span> · <span class="amb">sim</span></div>
+    <div>noc <span class="bars"><i id="nocbar" style="width:40%"></i></span> <b id="pkts">–</b> pkt/s</div>
+    <div>decode <b id="toks">–</b> tok/s</div>
+  </div>
+  <canvas id="mini" width="132" height="132" title="Die floorplan: click a district"></canvas>
+</div>
+
+<div id="follow" role="status"><span>riding packet <b id="fid">0x00</b></span><span id="froute">—</span><button id="fstop">stop (esc)</button></div>
+<div id="tip"></div>
+
+<div id="intro"><div class="t"><h1>SILICON CITY</h1><p>jason mac · an ai chip, asleep</p><div class="boot" id="boot">powering on the die…</div></div></div>
+
+<script>
+  import '../scripts/silicon-city/main.js';
+</script>
+</body>
+</html>
