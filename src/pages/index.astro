@@ -69,6 +69,8 @@
   #nav button[aria-current="true"] .k { color: rgba(0,0,0,0.5); }
   .tbtn { color: var(--muted); border-color: rgba(255,255,255,0.08); }
   .tbtn:hover { color: var(--teal); border-color: var(--line-2); }
+  .rbtn { margin-left: 8px; color: var(--ink); background: var(--teal); border-color: var(--teal); text-decoration: none; font-weight: 700; }
+  .rbtn:hover { color: var(--ink); background: var(--amber-2); border-color: var(--amber-2); }
 
   /* ---------- district labels (in-world billboards) ---------- */
   #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
@@ -192,6 +194,7 @@
     #nav button { font-size: 9.5px; padding: 6px 5px; letter-spacing: 0.2px; }
     #nav button .k { display: none; }
     .tbtn { margin-left: auto; font-size: 10px; padding: 5px 7px; }
+    .rbtn + .tbtn { margin-left: 6px; }
     #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 54vh; transform: translateY(calc(100% + 30px)); }
     #home { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 12px 14px; }
     #home h1 { font-size: 22px; }
@@ -223,6 +226,7 @@
     <button data-go="about"><span class="k">4</span>About</button>
     <button data-go="contact"><span class="k">5</span>Contact</button>
   </nav>
+  <a class="tbtn rbtn" href="/resume.pdf" target="_blank" rel="noopener">Resume · PDF</a>
   <button class="tbtn" id="plainBtn" title="Read everything as plain text">Text mode</button>
 </header>
 
