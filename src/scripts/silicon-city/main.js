@@ -6,7 +6,7 @@ THREE.ColorManagement.enabled = false;
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-const ORDER = ['home', 'work', 'projects', 'education', 'about', 'contact'];
+const ORDER = ['home', 'work', 'projects', 'education', 'about', 'contact', 'compilers'];
 const SECTIONS = ORDER.slice(1);
 const qv = params.get('view');
 const VIEW0 = ORDER.includes(qv) || qv === 'follow' ? qv : null;
@@ -90,6 +90,7 @@ function start() {
     education: { t: [36, 2, -35], yaw: -0.5, pitch: 0.8, dist: 62 },
     about: { t: [-42, 3, 42], yaw: 0.3, pitch: 0.5, dist: 66 },
     contact: { t: [58, 3, 70], yaw: 0.22, pitch: 0.31, dist: 76 },
+    compilers: { t: [-50, 3, 0], yaw: -0.55, pitch: 0.72, dist: 52 },
   };
   const TOP = { tx: 0, ty: 0, tz: 0, yaw: 0.0001, pitch: 1.47, dist: 270 };
   const cs = { ...TOP };
@@ -324,7 +325,7 @@ function start() {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (!introDone) { skipIntro(); return; }
     if (e.key === 'Escape') { if (mode === 'follow') stopFollow(true); else go('home'); }
-    else if (/^[0-5]$/.test(e.key)) go(ORDER[+e.key]);
+    else if (/^[0-6]$/.test(e.key)) go(ORDER[+e.key]);
     else if (e.key === 'ArrowRight' && mode === 'district') step(1);
     else if (e.key === 'ArrowLeft' && mode === 'district') step(-1);
   });

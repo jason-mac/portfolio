@@ -225,6 +225,7 @@
     <button data-go="education"><span class="k">3</span>Education</button>
     <button data-go="about"><span class="k">4</span>About</button>
     <button data-go="contact"><span class="k">5</span>Contact</button>
+    <button data-go="compilers"><span class="k">6</span>Compilers</button>
   </nav>
   <a class="tbtn rbtn" href="/resume.pdf" target="_blank" rel="noopener">Resume · PDF</a>
   <button class="tbtn" id="plainBtn" title="Read everything as plain text">Text mode</button>
@@ -294,6 +295,23 @@
       <p class="legend">The radio tower pulses like open sockets, the stacked tower pushes and pops call frames, and two light cycles race in the arena.</p>
     </section>
 
+    <section data-sec="compilers" id="sec-compilers">
+      <p class="kicker">District 06 · The Compiler Works</p>
+      <h2>Compilers</h2>
+      <article class="card">
+        <span class="glyph">◆ the lowering tower</span>
+        <div class="row"><h3>tt-mlir at Tenstorrent</h3><span class="when">May 2026 – now</span></div>
+        <p class="role" style="margin-top:6px">Contributed to the tt-mlir compiler stack for PyTorch/JAX, and unblocked a runtime upgrade by constant-folding isFinite on integer tensors at compile time.</p>
+        <div class="tags"><span>MLIR</span><span>C++</span><span>PyTorch</span></div>
+      </article>
+      <article class="card">
+        <span class="glyph">◆ the parser and its AST</span>
+        <div class="row"><h3>Lua Bytecode Compiler &amp; VM</h3><a href="https://github.com/jason-mac/lua-vm" target="_blank" rel="noopener">github ↗</a></div>
+        <p class="role" style="margin-top:6px">A lexer, a recursive-descent parser that builds an AST, and a visitor that emits bytecode for a stack VM with closures, lexical scoping and call frames.</p>
+        <div class="tags"><span>C++</span><span>Lua</span></div>
+      </article>
+      <p class="legend">Source rides the conveyor: the lexer cuts characters into tokens, the parser grows an AST (watch the visitor walk it node by node), and the lowering tower takes it from AST to IR to optimized assembly.</p>
+    </section>
     <section data-sec="education" id="sec-education">
       <p class="kicker">District 03 · UBC Campus</p>
       <h2>Education</h2>
