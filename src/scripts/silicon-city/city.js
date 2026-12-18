@@ -15,6 +15,7 @@ export const U = {
   uFogFar: { value: 460 },
   uMoonDir: { value: new V3(-0.42, 0.5, -0.76).normalize() },
   uPacket: { value: 0 },
+  uPx: { value: 1 }, // point-sprite scale: keeps lights the same on-screen size at any render scale
 };
 
 const GL_COMMON = /* glsl */`
@@ -225,7 +226,7 @@ function pointMaterial() {
   return new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: GL_COMMON + /* glsl */`
-      attribute float aPhase; attribute float aSize; attribute vec3 color;
+      uniform float uPx; attribute float aPhase; attribute float aSize; attribute vec3 color;
       varying vec3 vC;
       void main(){
         vec4 wp = modelMatrix * vec4(position, 1.0);
@@ -234,7 +235,7 @@ function pointMaterial() {
         float blink = aPhase < 0.0 ? 1.0 : (0.12 + 0.88 * smoothstep(0.6, 0.75, fract(uTime * 0.42 + aPhase)) * (1.0 - smoothstep(0.85, 1.0, fract(uTime * 0.42 + aPhase))));
         float rv = step(length(wp.xz), uReveal);
         vC = color * blink * rv * (1.0 - 0.55 * fogF(-mv.z));
-        gl_PointSize = aSize;
+        gl_PointSize = aSize * uPx;
       }`,
     fragmentShader: `varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0); }`,
   });
@@ -544,7 +545,7 @@ export function buildCity(scene) {
     g.setAttribute('aSize', new THREE.Float32BufferAttribute(s, 1)); g.setAttribute('aPhase', new THREE.Float32BufferAttribute(ph, 1));
     const starMat = new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `uniform float uTime; attribute float aSize; attribute vec3 color; varying vec3 vC; void main(){ vC = color * (0.75 + 0.25 * sin(uTime * 1.3 + position.x * 0.07)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize; }`,
+      vertexShader: `uniform float uTime; uniform float uPx; attribute float aSize; attribute vec3 color; varying vec3 vC; void main(){ vC = color * (0.75 + 0.25 * sin(uTime * 1.3 + position.x * 0.07)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uPx; }`,
       fragmentShader: `varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0); }`,
     });
     const stars = new THREE.Points(g, starMat); stars.frustumCulled = false; sky.add(stars);
@@ -958,9 +959,9 @@ export function buildCity(scene) {
     // gym
     const gx = tc(2), gz = tc(8);
     addB(gx, gz, 7.4, 5.2, 4.2, D_ABOUT, 5, 0.95);
-    const gym = canvasTex(48, 16, (g) => {
-      g.fillStyle = '#120a10'; g.fillRect(0, 0, 48, 16); g.strokeStyle = '#ff8a3a'; g.strokeRect(0.5, 0.5, 47, 15);
-      g.fillStyle = '#ffb867'; g.font = "bold 12px 'Silkscreen', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GYM', 24, 8.5);
+    const gym = canvasTex(96, 32, (g) => {
+      g.fillStyle = '#120a10'; g.fillRect(0, 0, 96, 32); g.strokeStyle = '#ff8a3a'; g.lineWidth = 2; g.strokeRect(1, 1, 94, 30);
+      g.fillStyle = '#ffb867'; g.font = "bold 24px 'Silkscreen', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GYM', 48, 17);
     });
     gym.minFilter = THREE.NearestFilter; gym.generateMipmaps = false;
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.4), new THREE.MeshBasicMaterial({ map: gym }));
@@ -992,11 +993,11 @@ export function buildCity(scene) {
     const sgx = tc(1) - 0.9, sgz = tc(9) + 3.7, sry = 0.3, scs = Math.cos(sry), ssn = Math.sin(sry);
     lit.box(sgx, 0, sgz, 9.8, 0.4, 1.5, 0x4a4640, sry);
     lit.box(sgx, 0.4, sgz, 9.4, 2.7, 0.8, 0x6a655c, sry);
-    const ubc = canvasTex(128, 36, (g, w, h) => {
+    const ubc = canvasTex(256, 72, (g, w, h) => {
       g.fillStyle = '#0c1c3a'; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#f2b640'; g.fillRect(2, 2, w - 4, 1); g.fillRect(2, h - 3, w - 4, 1);
+      g.fillStyle = '#f2b640'; g.fillRect(4, 4, w - 8, 2); g.fillRect(4, h - 6, w - 8, 2);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = '#f7c45a'; g.font = "bold 24px 'Silkscreen', monospace"; g.fillText('UBC', w / 2, h / 2 + 1);
+      g.fillStyle = '#f7c45a'; g.font = "bold 48px 'Silkscreen', monospace"; g.fillText('UBC', w / 2, h / 2 + 2);
     });
     ubc.minFilter = THREE.NearestFilter; ubc.generateMipmaps = false;
     const ubcSign = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.5), new THREE.MeshBasicMaterial({ map: ubc }));
@@ -1100,9 +1101,9 @@ export function buildCity(scene) {
   {
     const SIGNS = [
       ['C++', 3, 8, '#ffb867', 1.6], ['CUDA', 1, 6, '#9be05a', 1.5], ['RUST', 3, 9, '#ff7a4a', 1.3, 1],
-      ['PYTHON', 0, 6, '#ffd36a', 1.2], ['PYTORCH', 5, 8, '#ff8a50', 1.25], ['MLIR', 6, 7, '#6fe0d6', 1.2],
+      ['PYTHON', 2, 5, '#ffd36a', 1.2], ['PYTORCH', 5, 8, '#ff8a50', 1.25], ['MLIR', 6, 7, '#6fe0d6', 1.2],
       ['C', 4, 9, '#6fe0d6', 1.2], ['SQL', 7, 6, '#7fc8ff', 1.05, 1], ['LINUX', 8, 5, '#ffd36a', 1],
-      ['DOCKER', 5, 2, '#7fc8ff', 1], ['K8S', 3, 2, '#9aa8ff', 1], ['SLURM', 7, 4, '#6fe0d6', 0.95], ['MPI', 1, 4, '#ffb867', 1],
+      ['DOCKER', 5, 2, '#7fc8ff', 1], ['K8S', 3, 2, '#9aa8ff', 1], ['SLURM', 7, 4, '#6fe0d6', 0.95], ['MPI', 6, 9, '#ffb867', 1],
     ];
     const camX = -39, camZ = 120;
     for (const [txt, i, j, col, sc, flicker] of SIGNS) {
@@ -1111,11 +1112,11 @@ export function buildCity(scene) {
       if (!roof) continue;
       const W = (txt.length * 1.25 + 1.4) * sc, H = 2 * sc, top = roof.y + roof.h, cy = top + 0.7 * sc + H / 2;
       const ry = Math.atan2(camX - roof.x, camZ - roof.z), cs = Math.cos(ry), sn = Math.sin(ry);
-      const tex = canvasTex(Math.round(28 * W / H), 28, (g, w, h) => {
+      const tex = canvasTex(Math.round(64 * W / H), 64, (g, w, h) => {
         g.fillStyle = '#090c16'; g.fillRect(0, 0, w, h);
-        g.globalAlpha = 0.55; g.strokeStyle = col; g.strokeRect(1.5, 1.5, w - 3, h - 3); g.globalAlpha = 1;
-        g.font = "bold 18px 'Silkscreen', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.shadowColor = col; g.shadowBlur = 6; g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 1); g.shadowBlur = 0;
+        g.globalAlpha = 0.55; g.strokeStyle = col; g.lineWidth = 3; g.strokeRect(3, 3, w - 6, h - 6); g.globalAlpha = 1;
+        g.font = "bold 40px 'Silkscreen', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.shadowColor = col; g.shadowBlur = 14; g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 2); g.shadowBlur = 0;
       });
       tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
       document.fonts && document.fonts.ready.then(() => tex.userData.redraw());

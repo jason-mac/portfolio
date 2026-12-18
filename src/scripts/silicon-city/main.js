@@ -70,7 +70,8 @@ function start() {
   let W = 1, H = 1, SCALE = 2;
   function onResize() {
     const w = innerWidth, h = innerHeight;
-    SCALE = Math.max(2, Math.round(h / 430));
+    SCALE = Math.max(1, Math.round(h / 900)); // ~full resolution: crisp signs, retro feel comes from the dither
+    U.uPx.value = 2 / SCALE;
     W = Math.ceil(w / SCALE); H = Math.ceil(h / SCALE);
     renderer.setSize(W, H, false);
     canvas.style.width = W * SCALE + 'px'; canvas.style.height = H * SCALE + 'px';
