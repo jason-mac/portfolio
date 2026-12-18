@@ -87,7 +87,7 @@ function start() {
     home: { t: [0, 4, -8], yaw: -0.3, pitch: 0.235, dist: 138 },
     work: { t: [0, 6, 4], yaw: 0.1, pitch: 0.47, dist: 96 },
     projects: { t: [-42, 8, -42], yaw: 0.8, pitch: 0.44, dist: 88 },
-    education: { t: [42, 4, -40], yaw: -0.55, pitch: 0.46, dist: 82 },
+    education: { t: [36, 2, -35], yaw: -0.5, pitch: 0.8, dist: 62 },
     about: { t: [-42, 3, 42], yaw: 0.3, pitch: 0.5, dist: 66 },
     contact: { t: [58, 3, 70], yaw: 0.22, pitch: 0.31, dist: 76 },
   };

@@ -34,7 +34,7 @@ export const sl = (k) => -HALF + PITCH * k;         // street line
 export const DISTRICTS = [
   { key: 'work', idx: 1, name: 'Work', sub: 'inference district', tiles: [3, 4, 6, 6], top: 26, label: [-2, 31, 4] },
   { key: 'projects', idx: 2, name: 'Projects', sub: 'three landmarks', tiles: [0, 0, 2, 2], top: 38, label: [-30, 25, -46] },
-  { key: 'education', idx: 3, name: 'Education', sub: 'sram quarter', tiles: [7, 0, 9, 2], top: 18, label: [42, 21, -42] },
+  { key: 'education', idx: 3, name: 'Education', sub: 'ubc campus', tiles: [7, 0, 9, 2], top: 18, label: [42, 21, -42] },
   { key: 'about', idx: 4, name: 'About', sub: 'home block', tiles: [0, 7, 2, 9], top: 14, label: [-42, 17, 40] },
   { key: 'contact', idx: 5, name: 'Contact', sub: 'i/o harbor', tiles: [7, 8, 9, 9], top: 16, ext: [96, 98], label: [70, 18, 74] },
 ];
@@ -893,36 +893,117 @@ export function buildCity(scene) {
     { t: 'Tron arena', s: 'C · RISC-V · FPGA', p: [tc(0), 9, tc(2)], card: 'card-tron' },
   ];
 
-  // ======== EDUCATION: SRAM quarter + campus
+  // ======== EDUCATION: SRAM quarter + a pocket UBC campus
   const D_EDU = 3;
-  mark([7, 0], [8, 0], [9, 0], [9, 1], [8, 1], [7, 1], [8, 2]);
+  mark([7, 0], [8, 0], [9, 0], [9, 1], [8, 1], [7, 1], [8, 2], [7, 2], [9, 2], [7, 3]);
   for (const [i, j] of [[7, 0], [8, 0], [9, 0], [9, 1]]) for (const s of [-1, 1]) addB(tc(i), tc(j) + s * 2.2, 8.2, 3.5, 2.9, D_EDU, 3, 0.25);
-  { // campus hall with a clock tower
-    const x = tc(8), z = tc(1);
-    addB(x, z - 1.2, 8.2, 4.6, 5.2, D_EDU, 4, 0.75);
-    addB(x, z + 2.3, 2.6, 2.6, 14.5, D_EDU, 4, 0.4);
-    lit.cone(x, 14.5, z + 2.3, 2.1, 3.6, 4, 0x3a2a30, Math.PI / 4);
-    addLight(x, 18.4, z + 2.3, 0xff4030, 2, 0.7);
+  const faceEdu = (x, z) => Math.atan2(15 - x, 3 - z); // turn toward the education camera
+  const stone = 0x9a8f7a, stoneD = 0x5e5648, conc = 0xc4bfb2, conc2 = 0x8f8a80, warm = [1, 0.85, 0.6];
+  const ux = tc(7) + 1, uz = tc(1) - 0.5, UH = 15;           // Ladner Clock Tower
+  const fx = tc(8), fz = tc(2);                               // Martha Piper fountain
+  const kx = tc(8), kz = tc(1);                               // Irving K. Barber Learning Centre
+  const ex = tc(7) + 3.4, ez = tc(2) - 3.6;                   // Engineers' Cairn
+  const dx = tc(9), dz = tc(2);                               // Douglas College
+  { // Ladner Clock Tower: four slender concrete piers, an open shaft with the carillon, a clock head
+    lit.box(ux, 0, uz, 3.2, 0.5, 3.2, 0x5a5650);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lit.box(ux + sx * 0.8, 0.5, uz + sz * 0.8, 0.5, UH, 0.5, conc);
+    for (let y = 3; y < UH; y += 3) {
+      lit.box(ux, 0.5 + y, uz - 0.8, 2.1, 0.25, 0.3, conc2).box(ux, 0.5 + y, uz + 0.8, 2.1, 0.25, 0.3, conc2)
+        .box(ux - 0.8, 0.5 + y, uz, 0.3, 0.25, 2.1, conc2).box(ux + 0.8, 0.5 + y, uz, 0.3, 0.25, 2.1, conc2);
+    }
+    for (let k = 0; k < 3; k++) glo.box(ux, 11 + k * 1.3, uz, 0.42, 0.5, 0.42, 0xd8a050);
+    for (const y of [1.2, 6, 11.5]) addLight(ux, y, uz, 0xffdcaa, 2.4);
+    lit.box(ux, UH + 0.5, uz, 2.5, 2.6, 2.5, conc);
+    lit.box(ux, UH + 3.1, uz, 2.9, 0.3, 2.9, conc2);
+    lit.box(ux, UH + 3.4, uz, 0.12, 1.8, 0.12, 0x444444);
+    addLight(ux, UH + 5.3, uz, 0xff4030, 2, 0.3);
     const cm = new THREE.MeshBasicMaterial({ map: clockTex(), transparent: true });
     for (let k = 0; k < 4; k++) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), cm);
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), cm);
       const a = (k * Math.PI) / 2;
-      p.position.set(x + Math.sin(a) * 1.32, 12.6, z + 2.3 + Math.cos(a) * 1.32); p.rotation.y = a; scene.add(p);
+      p.position.set(ux + Math.sin(a) * 1.27, UH + 1.8, uz + Math.cos(a) * 1.27); p.rotation.y = a; scene.add(p);
     }
-    addB(tc(7), tc(1), 7.8, 5.4, 4.2, D_EDU, 4, 0.9);
-    addB(tc(7), tc(1) + 3.6, 2.2, 1.2, 1.4, D_EDU, 4, 0.6);
-    // Douglas College
-    const dx = tc(8), dz = tc(2);
+    addPool(ux, uz, 4, warm);
+    // Main Mall: rows of trees and lamps
+    for (const tz of [tc(1) - 4.5, tc(1) + 3.5]) for (const tx of [tc(7) - 4.3, tc(7) + 4.6]) lit.cone(tx, 0, tz, 1, 2.8, 5, 0x1d3a3a).box(tx, 0, tz, 0.25, 0.6, 0.25, 0x2a1e18);
+    for (const tz of [tc(1) - 2, tc(1) + 1.5]) for (const tx of [tc(7) - 4.3, tc(7) + 4.6]) { lit.box(tx, 0, tz, 0.12, 2.2, 0.12, 0x333844); addLight(tx, 2.3, tz, 0xffe0b0, 2); }
+  }
+  { // Irving K. Barber Learning Centre: the stone gothic front of the old Main Library, glass wing behind
+    lit.box(kx, 0, kz + 2.5, 8.6, 5.2, 3, stone);
+    lit.prism(kx, 5.2, kz + 2.5, 8.8, 1.3, 3.2, stoneD);
+    lit.box(kx, 0, kz + 3.4, 2.8, 7.8, 2.2, stone);
+    lit.prism(kx, 7.8, kz + 3.4, 2.4, 1.9, 3, stoneD, Math.PI / 2);
+    for (const sx of [-1, 1]) lit.box(kx + sx * 1.45, 0, kz + 4.45, 0.4, 8.6, 0.4, stoneD);
+    glo.box(kx, 2.4, kz + 4.52, 1.2, 3.4, 0.08, 0xffc878).box(kx, 5.8, kz + 4.52, 0.7, 0.8, 0.08, 0xffc878).box(kx, 0, kz + 4.52, 1, 1.5, 0.08, 0xffb060);
+    for (const sx of [-3.3, -2.3, 2.3, 3.3]) glo.box(kx + sx, 1.3, kz + 4.02, 0.45, 2.6, 0.08, 0xffc070);
+    addB(kx, kz - 2.3, 9.6, 4.8, 6.4, D_EDU, 4, 0.95);
+    addLight(kx, 1.2, kz + 5.2, 0xffd9a0, 2.6);
+    addPool(kx, kz + 5.4, 4.2, warm);
+  }
+  const jets = [];
+  { // Martha Piper fountain: a wide round basin, glowing water, a tall centre jet and a ring of small ones
+    for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2; lit.box(fx + Math.cos(a) * 4, 0, fz + Math.sin(a) * 4, 1.15, 0.6, 0.45, 0x7a746a, -a + Math.PI / 2); }
+    glo.cyl(fx, 0, fz, 3.8, 3.8, 0.35, 24, 0x1f6a78);
+    lit.cyl(fx, 0, fz, 0.6, 0.85, 0.9, 8, stone);
+    const jm = new THREE.MeshBasicMaterial({ color: 0xd8f6ff, transparent: true, opacity: 0.8 });
+    const jg = new THREE.CylinderGeometry(0.1, 0.22, 1, 6).translate(0, 0.5, 0);
+    const mk = (x, z, r) => { const m = new THREE.Mesh(jg, jm); m.position.set(x, 0.35, z); m.scale.set(r, 1, r); scene.add(m); jets.push(m); return m; };
+    mk(fx, fz, 1.6);
+    for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; mk(fx + Math.cos(a) * 2.5, fz + Math.sin(a) * 2.5, 0.8); }
+    updaters.push((t) => jets.forEach((m, k) => { m.scale.y = k ? 1.4 + 0.5 * Math.sin(t * 2.1 + k * 0.9) : 5 + 1.1 * Math.sin(t * 0.8); }));
+    addLight(fx, 0.7, fz, 0x9fe8ff, 3.2);
+    addLight(fx, 6.6, fz, 0xe8fbff, 2);
+    addPool(fx, fz, 6, [0.3, 0.75, 0.85]);
+    for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4; lit.box(fx + Math.cos(a) * 5.2, 0, fz + Math.sin(a) * 5.2, 1.6, 0.45, 0.5, 0x3a3028, -a + Math.PI / 2); }
+  }
+  { // the classic UBC entrance sign, turned toward the camera
+    const sgx = tc(7) - 0.5, sgz = tc(2) + 2.6, sry = faceEdu(sgx, sgz), scs = Math.cos(sry), ssn = Math.sin(sry);
+    lit.box(sgx, 0, sgz, 9, 0.4, 1.5, 0x4a4640, sry);
+    lit.box(sgx, 0.4, sgz, 8.6, 2.6, 0.8, 0x6a655c, sry);
+    const ubc = canvasTex(256, 72, (g, w, h) => {
+      g.fillStyle = '#0c1c3a'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f2b640'; g.fillRect(4, 4, w - 8, 2); g.fillRect(4, h - 6, w - 8, 2);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#f7c45a'; g.font = "bold 48px 'Silkscreen', monospace"; g.fillText('UBC', w / 2, h / 2 + 2);
+    });
+    ubc.minFilter = THREE.NearestFilter; ubc.generateMipmaps = false;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.3), new THREE.MeshBasicMaterial({ map: ubc }));
+    sign.position.set(sgx + ssn * 0.42, 1.7, sgz + scs * 0.42); sign.rotation.y = sry; scene.add(sign);
+    document.fonts && document.fonts.ready.then(() => ubc.userData.redraw());
+    for (const s of [-1, 1]) { const lx = sgx + s * 3.1 * scs + ssn * 1.2, lz = sgz - s * 3.1 * ssn + scs * 1.2; glo.box(lx, 0.02, lz, 0.35, 0.12, 0.22, 0xffe0a0, sry); addLight(lx, 0.5, lz, 0xffd9a0, 2.4); }
+    addPool(sgx, sgz + 1, 3.5, warm);
+    lit.cone(tc(7) - 4.5, 0, tc(2) - 4.2, 1, 2.8, 5, 0x1d3a3a).box(tc(7) - 4.5, 0, tc(2) - 4.2, 0.25, 0.6, 0.25, 0x2a1e18);
+  }
+  { // Engineers' Cairn: white, tapered, with the red E
+    lit.cyl(ex, 0, ez, 0.62, 1.05, 2.3, 4, 0xebe7de, Math.PI / 4);
+    const et = canvasTex(16, 20, (g) => {
+      g.clearRect(0, 0, 16, 20); g.fillStyle = '#d8262e';
+      g.fillRect(3, 2, 3, 16); g.fillRect(3, 2, 10, 3); g.fillRect(3, 8.5, 8, 3); g.fillRect(3, 15, 10, 3);
+    });
+    et.minFilter = THREE.NearestFilter; et.generateMipmaps = false;
+    const e = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1), new THREE.MeshBasicMaterial({ map: et, transparent: true }));
+    e.position.set(ex, 1.1, ez + 0.62); e.rotation.x = -0.18; scene.add(e);
+    addLight(ex, 0.4, ez + 1.4, 0xffe6c8, 2.2);
+    addPool(ex, ez + 0.6, 2.2, warm);
+  }
+  { // the lawn in front of campus keeps the view open
+    lit.box(tc(7), 0, tc(3), 10.4, 0.1, 10.4, 0x1c3328);
+    for (const [ax, az] of [[-3.8, -3.6], [3.9, -3.2], [-3.4, 3.8], [3.6, 3.6], [0.4, 0.6]]) lit.cone(tc(7) + ax, 0.1, tc(3) + az, 1.1, 3 + (ax > 0 ? 0.6 : 0), 5, 0x1d3a3a).box(tc(7) + ax, 0.1, tc(3) + az, 0.25, 0.6, 0.25, 0x2a1e18);
+    for (const [ax, az] of [[-1.5, -4.6], [1.6, -4.6]]) { lit.box(tc(7) + ax, 0, tc(3) + az, 0.12, 2.2, 0.12, 0x333844); addLight(tc(7) + ax, 2.3, tc(3) + az, 0xffe0b0, 2); }
+    addPool(tc(7), tc(3) - 4.6, 3, warm);
+  }
+  { // Douglas College
     addB(dx - 1, dz + 1.8, 6, 3.6, 3.8, D_EDU, 4, 0.8);
     addB(dx + 3, dz - 2.2, 2, 2, 7.2, D_EDU, 4, 0.5);
     for (let k = 0; k < 6; k++) lit.cone(dx - 3.5 + k * 1.4, 0, dz - 2.6, 0.7, 2 + (k % 2) * 0.6, 5, 0x1d3a38).box(dx - 3.5 + k * 1.4, 0, dz - 2.6, 0.2, 0.6, 0.2, 0x2a1e18);
-    addPool(x, z + 5, 4, [1, 0.8, 0.5]);
-    sublabels.education = [
-      { t: 'UBC <em>· BASc CPEN</em>', s: 'clock tower hall', p: [x, 21, z + 2.3] },
-      { t: 'Douglas College', s: 'engineering associate', p: [dx + 3, 9.5, dz - 2.2] },
-      { t: 'SRAM banks', s: 'bits flip on the roofs', p: [tc(8), 6, tc(0)] },
-    ];
   }
+  sublabels.education = [
+    { t: 'UBC <em>· BASc CPEN</em>', s: 'ladner clock tower', p: [ux, UH + 4.2, uz] },
+    { t: 'The Fountain', s: 'martha piper plaza', p: [fx, 8.5, fz] },
+    { t: 'IKB Learning Centre', s: 'the old main library', p: [kx, 11.5, kz + 3.4] },
+    { t: "Engineers' Cairn", s: 'ERTW', p: [ex, 4.2, ez] },
+    { t: 'Douglas College', s: 'engineering associate', p: [dx + 3, 9.5, dz - 2.2] },
+  ];
 
   // ======== ABOUT: the home block
   const D_ABOUT = 4;
@@ -968,46 +1049,8 @@ export function buildCity(scene) {
     sign.position.set(gx, 5.1, gz + 2.0); scene.add(sign);
     lit.box(gx - 1.6, 4.2, gz + 1.9, 0.15, 0.6, 0.15, 0x333).box(gx + 1.6, 4.2, gz + 1.9, 0.15, 0.6, 0.15, 0x333);
     document.fonts && document.fonts.ready.then(() => gym.userData.redraw());
-    // UBC corner (tile 1,9): open-shaft clock tower + stone entrance sign
-    const ux = tc(1) + 2.4, uz = tc(9) - 1.6, UH = 15;
-    const con = 0xc4bfb2, con2 = 0x8f8a80;
-    lit.box(ux, 0, uz, 3.2, 0.5, 3.2, 0x5a5650);
-    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lit.box(ux + sx * 0.8, 0.5, uz + sz * 0.8, 0.5, UH, 0.5, con);
-    for (let y = 3; y < UH; y += 3) {
-      lit.box(ux, 0.5 + y, uz - 0.8, 2.1, 0.25, 0.3, con2).box(ux, 0.5 + y, uz + 0.8, 2.1, 0.25, 0.3, con2)
-        .box(ux - 0.8, 0.5 + y, uz, 0.3, 0.25, 2.1, con2).box(ux + 0.8, 0.5 + y, uz, 0.3, 0.25, 2.1, con2);
-    }
-    for (let k = 0; k < 3; k++) glo.box(ux, 11 + k * 1.3, uz, 0.42, 0.5, 0.42, 0xd8a050); // carillon bells
-    for (const y of [1.2, 6, 11.5]) addLight(ux, y, uz, 0xffdcaa, 2.4);
-    lit.box(ux, UH + 0.5, uz, 2.5, 2.6, 2.5, con);
-    lit.box(ux, UH + 3.1, uz, 2.9, 0.3, 2.9, con2);
-    lit.box(ux, UH + 3.4, uz, 0.12, 1.8, 0.12, 0x444444);
-    addLight(ux, UH + 5.3, uz, 0xff4030, 2, 0.3);
-    const ucm = new THREE.MeshBasicMaterial({ map: clockTex(), transparent: true });
-    for (let k = 0; k < 4; k++) {
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), ucm);
-      const a = (k * Math.PI) / 2;
-      p.position.set(ux + Math.sin(a) * 1.27, UH + 1.8, uz + Math.cos(a) * 1.27); p.rotation.y = a; scene.add(p);
-    }
-    addPool(ux, uz, 4, [1, 0.85, 0.6]);
-    const sgx = tc(1) - 0.9, sgz = tc(9) + 3.7, sry = 0.3, scs = Math.cos(sry), ssn = Math.sin(sry);
-    lit.box(sgx, 0, sgz, 9.8, 0.4, 1.5, 0x4a4640, sry);
-    lit.box(sgx, 0.4, sgz, 9.4, 2.7, 0.8, 0x6a655c, sry);
-    const ubc = canvasTex(256, 72, (g, w, h) => {
-      g.fillStyle = '#0c1c3a'; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#f2b640'; g.fillRect(4, 4, w - 8, 2); g.fillRect(4, h - 6, w - 8, 2);
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = '#f7c45a'; g.font = "bold 48px 'Silkscreen', monospace"; g.fillText('UBC', w / 2, h / 2 + 2);
-    });
-    ubc.minFilter = THREE.NearestFilter; ubc.generateMipmaps = false;
-    const ubcSign = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.5), new THREE.MeshBasicMaterial({ map: ubc }));
-    ubcSign.position.set(sgx + ssn * 0.42, 1.75, sgz + scs * 0.42); ubcSign.rotation.y = sry; scene.add(ubcSign);
-    document.fonts && document.fonts.ready.then(() => ubc.userData.redraw());
-    for (const s of [-1, 1]) { const lx = sgx + s * 3.4 * scs + ssn * 1.2, lz = sgz - s * 3.4 * ssn + scs * 1.2; glo.box(lx, 0.02, lz, 0.35, 0.12, 0.22, 0xffe0a0, sry); addLight(lx, 0.5, lz, 0xffd9a0, 2.4); }
-    addPool(sgx, sgz + 1, 3.5, [1, 0.85, 0.6]);
-    for (let k = 0; k < 3; k++) lit.cone(tc(1) - 4.4, 0, tc(9) - 4 + k * 2.6, 0.9, 2.6 + (k % 2) * 0.6, 5, 0x1d3a3a).box(tc(1) - 4.4, 0, tc(9) - 4 + k * 2.6, 0.25, 0.6, 0.25, 0x2a1e18);
     // houses + trees
-    for (const [i, j] of [[0, 7], [1, 7], [2, 7], [0, 9], [2, 9]]) {
+    for (const [i, j] of [[0, 7], [1, 7], [2, 7], [0, 9], [1, 9], [2, 9]]) {
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         if (R() < 0.15) { lit.cone(tc(i) + sx * 2.2, 0, tc(j) + sz * 2.2, 1.2, 3, 5, 0x1d3a3a).box(tc(i) + sx * 2.2, 0, tc(j) + sz * 2.2, 0.3, 0.6, 0.3, 0x2a1e18); continue; }
         const w = 2.6 + R() * 0.8, d = 2.6 + R() * 0.8, h = 2.1 + R() * 1.2, ry = R() < 0.5 ? 0 : Math.PI / 2;
@@ -1022,7 +1065,6 @@ export function buildCity(scene) {
       { t: "Jason's place", s: 'desk lamp still on', p: [x, 13.5, z] },
       { t: 'Court', s: 'basketball', p: [bx, 6.5, bz] },
       { t: 'Gym', s: 'leg day', p: [gx, 7.5, gz] },
-      { t: 'UBC', s: 'clock tower · 3rd year CPEN', p: [ux, UH + 4.2, uz] },
     ];
   }
 
