@@ -483,6 +483,18 @@ class LightCycles {
 }
 
 // ---------------------------------------------------------------- the world
+// clock face stopped at 2:00
+function clockTex() {
+  const t = canvasTex(32, 32, (g) => {
+    g.clearRect(0, 0, 32, 32); g.fillStyle = '#f3dca8'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill();
+    g.fillStyle = '#5a3a1a'; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; g.fillRect(16 + Math.cos(a) * 12 - 1, 16 + Math.sin(a) * 12 - 1, 2, 2); }
+    g.strokeStyle = '#2a1a0a'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, 16); g.lineTo(16, 5); g.stroke();
+    g.beginPath(); g.moveTo(16, 16); g.lineTo(16 + 7 * Math.cos(-Math.PI / 6), 16 + 7 * Math.sin(-Math.PI / 6)); g.stroke();
+  });
+  t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  return t;
+}
+
 export function buildCity(scene) {
   const R = rng(20261216);
   const updaters = [];
@@ -890,14 +902,7 @@ export function buildCity(scene) {
     addB(x, z + 2.3, 2.6, 2.6, 14.5, D_EDU, 4, 0.4);
     lit.cone(x, 14.5, z + 2.3, 2.1, 3.6, 4, 0x3a2a30, Math.PI / 4);
     addLight(x, 18.4, z + 2.3, 0xff4030, 2, 0.7);
-    const clock = canvasTex(32, 32, (g) => {
-      g.clearRect(0, 0, 32, 32); g.fillStyle = '#f3dca8'; g.beginPath(); g.arc(16, 16, 15, 0, 7); g.fill();
-      g.fillStyle = '#5a3a1a'; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; g.fillRect(16 + Math.cos(a) * 12 - 1, 16 + Math.sin(a) * 12 - 1, 2, 2); }
-      g.strokeStyle = '#2a1a0a'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, 16); g.lineTo(16, 5); g.stroke();
-      g.beginPath(); g.moveTo(16, 16); g.lineTo(16 + 7 * Math.cos(-Math.PI / 6), 16 + 7 * Math.sin(-Math.PI / 6)); g.stroke();
-    });
-    clock.minFilter = THREE.NearestFilter; clock.generateMipmaps = false;
-    const cm = new THREE.MeshBasicMaterial({ map: clock, transparent: true });
+    const cm = new THREE.MeshBasicMaterial({ map: clockTex(), transparent: true });
     for (let k = 0; k < 4; k++) {
       const p = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), cm);
       const a = (k * Math.PI) / 2;
@@ -962,8 +967,46 @@ export function buildCity(scene) {
     sign.position.set(gx, 5.1, gz + 2.0); scene.add(sign);
     lit.box(gx - 1.6, 4.2, gz + 1.9, 0.15, 0.6, 0.15, 0x333).box(gx + 1.6, 4.2, gz + 1.9, 0.15, 0.6, 0.15, 0x333);
     document.fonts && document.fonts.ready.then(() => gym.userData.redraw());
+    // UBC corner (tile 1,9): open-shaft clock tower + stone entrance sign
+    const ux = tc(1) + 2.4, uz = tc(9) - 1.6, UH = 15;
+    const con = 0xc4bfb2, con2 = 0x8f8a80;
+    lit.box(ux, 0, uz, 3.2, 0.5, 3.2, 0x5a5650);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lit.box(ux + sx * 0.8, 0.5, uz + sz * 0.8, 0.5, UH, 0.5, con);
+    for (let y = 3; y < UH; y += 3) {
+      lit.box(ux, 0.5 + y, uz - 0.8, 2.1, 0.25, 0.3, con2).box(ux, 0.5 + y, uz + 0.8, 2.1, 0.25, 0.3, con2)
+        .box(ux - 0.8, 0.5 + y, uz, 0.3, 0.25, 2.1, con2).box(ux + 0.8, 0.5 + y, uz, 0.3, 0.25, 2.1, con2);
+    }
+    for (let k = 0; k < 3; k++) glo.box(ux, 11 + k * 1.3, uz, 0.42, 0.5, 0.42, 0xd8a050); // carillon bells
+    for (const y of [1.2, 6, 11.5]) addLight(ux, y, uz, 0xffdcaa, 2.4);
+    lit.box(ux, UH + 0.5, uz, 2.5, 2.6, 2.5, con);
+    lit.box(ux, UH + 3.1, uz, 2.9, 0.3, 2.9, con2);
+    lit.box(ux, UH + 3.4, uz, 0.12, 1.8, 0.12, 0x444444);
+    addLight(ux, UH + 5.3, uz, 0xff4030, 2, 0.3);
+    const ucm = new THREE.MeshBasicMaterial({ map: clockTex(), transparent: true });
+    for (let k = 0; k < 4; k++) {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), ucm);
+      const a = (k * Math.PI) / 2;
+      p.position.set(ux + Math.sin(a) * 1.27, UH + 1.8, uz + Math.cos(a) * 1.27); p.rotation.y = a; scene.add(p);
+    }
+    addPool(ux, uz, 4, [1, 0.85, 0.6]);
+    const sgx = tc(1) - 0.9, sgz = tc(9) + 3.7, sry = 0.3, scs = Math.cos(sry), ssn = Math.sin(sry);
+    lit.box(sgx, 0, sgz, 9.8, 0.4, 1.5, 0x4a4640, sry);
+    lit.box(sgx, 0.4, sgz, 9.4, 2.7, 0.8, 0x6a655c, sry);
+    const ubc = canvasTex(128, 36, (g, w, h) => {
+      g.fillStyle = '#0c1c3a'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f2b640'; g.fillRect(2, 2, w - 4, 1); g.fillRect(2, h - 3, w - 4, 1);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#f7c45a'; g.font = "bold 24px 'Silkscreen', monospace"; g.fillText('UBC', w / 2, h / 2 + 1);
+    });
+    ubc.minFilter = THREE.NearestFilter; ubc.generateMipmaps = false;
+    const ubcSign = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.5), new THREE.MeshBasicMaterial({ map: ubc }));
+    ubcSign.position.set(sgx + ssn * 0.42, 1.75, sgz + scs * 0.42); ubcSign.rotation.y = sry; scene.add(ubcSign);
+    document.fonts && document.fonts.ready.then(() => ubc.userData.redraw());
+    for (const s of [-1, 1]) { const lx = sgx + s * 3.4 * scs + ssn * 1.2, lz = sgz - s * 3.4 * ssn + scs * 1.2; glo.box(lx, 0.02, lz, 0.35, 0.12, 0.22, 0xffe0a0, sry); addLight(lx, 0.5, lz, 0xffd9a0, 2.4); }
+    addPool(sgx, sgz + 1, 3.5, [1, 0.85, 0.6]);
+    for (let k = 0; k < 3; k++) lit.cone(tc(1) - 4.4, 0, tc(9) - 4 + k * 2.6, 0.9, 2.6 + (k % 2) * 0.6, 5, 0x1d3a3a).box(tc(1) - 4.4, 0, tc(9) - 4 + k * 2.6, 0.25, 0.6, 0.25, 0x2a1e18);
     // houses + trees
-    for (const [i, j] of [[0, 7], [1, 7], [2, 7], [0, 9], [1, 9], [2, 9]]) {
+    for (const [i, j] of [[0, 7], [1, 7], [2, 7], [0, 9], [2, 9]]) {
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
         if (R() < 0.15) { lit.cone(tc(i) + sx * 2.2, 0, tc(j) + sz * 2.2, 1.2, 3, 5, 0x1d3a3a).box(tc(i) + sx * 2.2, 0, tc(j) + sz * 2.2, 0.3, 0.6, 0.3, 0x2a1e18); continue; }
         const w = 2.6 + R() * 0.8, d = 2.6 + R() * 0.8, h = 2.1 + R() * 1.2, ry = R() < 0.5 ? 0 : Math.PI / 2;
@@ -978,6 +1021,7 @@ export function buildCity(scene) {
       { t: "Jason's place", s: 'desk lamp still on', p: [x, 13.5, z] },
       { t: 'Court', s: 'basketball', p: [bx, 6.5, bz] },
       { t: 'Gym', s: 'leg day', p: [gx, 7.5, gz] },
+      { t: 'UBC', s: 'clock tower · 3rd year CPEN', p: [ux, UH + 4.2, uz] },
     ];
   }
 
@@ -1050,6 +1094,41 @@ export function buildCity(scene) {
     if (special.has(i + ',' + j)) continue;
     const d = districtAt(i, j);
     filler(i, j, d === D_PROJ ? 0.5 : d === D_EDU ? 0.55 : d === D_CON ? 0.6 : 1);
+  }
+
+  // ---- rooftop neon: the stack, on the tallest roof of each tile, turned toward the home camera
+  {
+    const SIGNS = [
+      ['C++', 3, 8, '#ffb867', 1.6], ['CUDA', 1, 6, '#9be05a', 1.5], ['RUST', 3, 9, '#ff7a4a', 1.3, 1],
+      ['PYTHON', 0, 6, '#ffd36a', 1.2], ['PYTORCH', 5, 8, '#ff8a50', 1.25], ['MLIR', 6, 7, '#6fe0d6', 1.2],
+      ['C', 4, 9, '#6fe0d6', 1.2], ['SQL', 7, 6, '#7fc8ff', 1.05, 1], ['LINUX', 8, 5, '#ffd36a', 1],
+      ['DOCKER', 5, 2, '#7fc8ff', 1], ['K8S', 3, 2, '#9aa8ff', 1], ['SLURM', 7, 4, '#6fe0d6', 0.95], ['MPI', 1, 4, '#ffb867', 1],
+    ];
+    const camX = -39, camZ = 120;
+    for (const [txt, i, j, col, sc, flicker] of SIGNS) {
+      let roof = null;
+      for (const b of B) if (!b.ry && Math.abs(b.x - tc(i)) < 5.5 && Math.abs(b.z - tc(j)) < 5.5 && (!roof || b.y + b.h > roof.y + roof.h)) roof = b;
+      if (!roof) continue;
+      const W = (txt.length * 1.25 + 1.4) * sc, H = 2 * sc, top = roof.y + roof.h, cy = top + 0.7 * sc + H / 2;
+      const ry = Math.atan2(camX - roof.x, camZ - roof.z), cs = Math.cos(ry), sn = Math.sin(ry);
+      const tex = canvasTex(Math.round(28 * W / H), 28, (g, w, h) => {
+        g.fillStyle = '#090c16'; g.fillRect(0, 0, w, h);
+        g.globalAlpha = 0.55; g.strokeStyle = col; g.strokeRect(1.5, 1.5, w - 3, h - 3); g.globalAlpha = 1;
+        g.font = "bold 18px 'Silkscreen', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.shadowColor = col; g.shadowBlur = 6; g.fillStyle = col; g.fillText(txt, w / 2, h / 2 + 1); g.shadowBlur = 0;
+      });
+      tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+      document.fonts && document.fonts.ready.then(() => tex.userData.redraw());
+      const m = new THREE.MeshBasicMaterial({ map: tex });
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m);
+      p.position.set(roof.x + sn * 0.16, cy, roof.z + cs * 0.16); p.rotation.y = ry; scene.add(p);
+      lit.box(roof.x, cy - H / 2 - 0.1, roof.z, W + 0.3, H + 0.2, 0.25, 0x1a1c28, ry);
+      for (const s of [-0.35, 0.35]) lit.box(roof.x + cs * s * W, top, roof.z - sn * s * W, 0.18, cy - H / 2 - top, 0.18, 0x2a2e40, ry);
+      const c3 = new THREE.Color(col);
+      for (const s of [-0.5, 0.5]) addLight(roof.x + cs * s * W + sn * 0.3, cy + H / 2 + 0.1, roof.z - sn * s * W + cs * 0.3, c3.getHex(), 1.6 * sc);
+      addPool(roof.x, roof.z, Math.min(roof.w, roof.d) * 0.5, [c3.r * 0.5, c3.g * 0.5, c3.b * 0.5], top + 0.02);
+      if (flicker) updaters.push((t) => { const f = (t * 0.37 + i) % 7; m.color.setScalar(f < 0.12 || (f > 0.2 && f < 0.26) ? 0.25 : 1); });
+    }
   }
 
   // ---- street lamps + light pools
