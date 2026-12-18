@@ -752,7 +752,7 @@ export function buildCity(scene) {
     addB(tc(4) + 3.2, z + 2.5, 2.2, 2.2, 1.6, D_WORK, 0, 0.6);
   }
   const crane = new THREE.Group();
-  { // Amazon site: under construction until June 2027
+  { // Amazon site: under construction (incoming)
     const x = tc(6), z = tc(6);
     addB(x - 0.8, z - 0.5, 6, 6, 3.2, D_WORK, 6, 0);
     const sc = new LineBuilder();
@@ -785,7 +785,7 @@ export function buildCity(scene) {
       { t: 'Router plaza', s: 'request routing', p: [tc(4), 13, tc(4)] },
       { t: 'Global KV store', s: 'prefix-cache snapshots', p: [tc(4), 6, tc(5)] },
       { t: 'tt-mlir works', s: 'PyTorch/JAX → silicon', p: [tc(3) + 3, 11, tc(6)] },
-      { t: 'Amazon <em>· Jun 2027</em>', s: 'AI Agent Labs, coming soon', p: [cx, H + 3, cz], card: 'card-amzn' },
+      { t: 'Amazon <em>· Incoming</em>', s: 'AI Agent Labs, coming soon', p: [cx, H + 3, cz], card: 'card-amzn' },
     ];
   }
 
