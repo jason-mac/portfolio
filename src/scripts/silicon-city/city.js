@@ -896,7 +896,7 @@ export function buildCity(scene) {
   // ======== EDUCATION: SRAM quarter + a pocket UBC campus
   const D_EDU = 3;
   mark([7, 0], [8, 0], [9, 0], [9, 1], [8, 1], [7, 1], [8, 2], [7, 2], [9, 2], [7, 3]);
-  for (const [i, j] of [[7, 0], [8, 0], [9, 0], [9, 1]]) for (const s of [-1, 1]) addB(tc(i), tc(j) + s * 2.2, 8.2, 3.5, 2.9, D_EDU, 3, 0.25);
+  for (const [i, j] of [[7, 0], [8, 0], [9, 0]]) for (const s of [-1, 1]) addB(tc(i), tc(j) + s * 2.2, 8.2, 3.5, 2.9, D_EDU, 3, 0.25);
   const faceEdu = (x, z) => Math.atan2(15 - x, 3 - z); // turn toward the education camera
   const stone = 0x9a8f7a, stoneD = 0x5e5648, conc = 0xc4bfb2, conc2 = 0x8f8a80, warm = [1, 0.85, 0.6];
   const ux = tc(7) + 1, uz = tc(1) - 0.5, UH = 15;           // Ladner Clock Tower
@@ -904,6 +904,7 @@ export function buildCity(scene) {
   const kx = tc(8), kz = tc(1);                               // Irving K. Barber Learning Centre
   const ex = tc(7) + 3.4, ez = tc(2) - 3.6;                   // Engineers' Cairn
   const dx = tc(9), dz = tc(2);                               // Douglas College
+  const mx = tc(9), mz = tc(1);                               // MacLeod Building (ECE)
   { // Ladner Clock Tower: four slender concrete piers, an open shaft with the carillon, a clock head
     lit.box(ux, 0, uz, 3.2, 0.5, 3.2, 0x5a5650);
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) lit.box(ux + sx * 0.8, 0.5, uz + sz * 0.8, 0.5, UH, 0.5, conc);
@@ -939,6 +940,41 @@ export function buildCity(scene) {
     addB(kx, kz - 2.3, 9.6, 4.8, 6.4, D_EDU, 4, 0.95);
     addLight(kx, 1.2, kz + 5.2, 0xffd9a0, 2.6);
     addPool(kx, kz + 5.4, 4.2, warm);
+  }
+  { // MacLeod Building, home of ECE: four storeys of white precast with angled sculptural fins over the lab windows
+    const W = 9.8, D = 5.2, Hs = 1.6, H = Hs * 4 + 0.3, fz = mz + D / 2, fx = mx - W / 2;
+    const pre = 0xa39d90, pre2 = 0x6f6a60, glass = 0x161c2a, lab = [0xffc070, 0x9fd8ff, 0xffd8a0];
+    lit.box(mx, 0, mz, W, H, D, pre2);
+    lit.box(mx + 1.6, H, mz - 0.6, 3.4, 1.1, 2.4, 0x8f8a80);
+    for (let st = 0; st < 4; st++) {
+      const y = 0.35 + st * Hs;
+      for (let b = 0; b < 6; b++) { // south face, six bays per floor
+        const on = R() < 0.72, c = lab[Math.floor(R() * 3)], bx = mx - W / 2 + (b + 0.5) * (W / 6);
+        (on ? glo : lit).box(bx, y, fz + 0.02, W / 6 - 0.15, Hs - 0.55, 0.06, on ? c : glass);
+      }
+      for (let b = 0; b < 3; b++) { // west face, toward Main Mall
+        const on = R() < 0.72, c = lab[Math.floor(R() * 3)], bz = mz - D / 2 + (b + 0.5) * (D / 3);
+        (on ? glo : lit).box(fx - 0.02, y, bz, 0.06, Hs - 0.55, D / 3 - 0.15, on ? c : glass);
+      }
+      lit.box(mx, y - 0.32, fz + 0.12, W + 0.2, 0.18, 0.3, pre).box(fx - 0.12, y - 0.32, mz, 0.3, 0.18, D + 0.2, pre);
+    }
+    for (let k = 0; k <= 8; k++) lit.box(mx - W / 2 + (k / 8) * W, 0.2, fz + 0.3, 0.16, H - 0.2, 0.45, pre, (k % 2 ? 0.35 : -0.35));
+    for (let k = 0; k <= 4; k++) lit.box(fx - 0.3, 0.2, mz - D / 2 + (k / 4) * D, 0.45, H - 0.2, 0.16, pre, (k % 2 ? 0.35 : -0.35));
+    lit.box(mx, H, mz, W + 0.3, 0.25, D + 0.3, pre);
+    glo.box(mx - 2.6, 0, fz + 0.06, 1.4, 1.2, 0.08, 0xffd090);
+    const ece = canvasTex(208, 40, (g, w, h) => {
+      g.fillStyle = '#0e1220'; g.fillRect(0, 0, w, h);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#ffffff'; g.font = "bold 22px 'Silkscreen', monospace"; g.fillText('MACLEOD', w / 2 - 24, h / 2 + 1);
+      g.fillStyle = '#ffb867'; g.fillText('ECE', w - 32, h / 2 + 1);
+    });
+    ece.minFilter = THREE.NearestFilter; ece.generateMipmaps = false;
+    const es = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.08), new THREE.MeshBasicMaterial({ map: ece }));
+    es.position.set(mx + 1.2, H + 0.8, fz + 0.2); scene.add(es);
+    lit.box(mx + 1.2, H + 0.2, fz + 0.12, 5.8, 1.2, 0.1, 0x2a2e40);
+    document.fonts && document.fonts.ready.then(() => ece.userData.redraw());
+    addLight(mx - 2.6, 1.3, fz + 0.9, 0xffd9a0, 2.4);
+    addPool(mx - 2.6, fz + 1.2, 3.2, warm);
   }
   const jets = [];
   { // Martha Piper fountain: a wide round basin, glowing water, a tall centre jet and a ring of small ones
@@ -1002,6 +1038,7 @@ export function buildCity(scene) {
     { t: 'The Fountain', s: 'martha piper plaza', p: [fx, 8.5, fz] },
     { t: 'IKB Learning Centre', s: 'the old main library', p: [kx, 11.5, kz + 3.4] },
     { t: "Engineers' Cairn", s: 'ERTW', p: [ex, 4.2, ez] },
+    { t: 'MacLeod <em>· ECE</em>', s: 'home of CPEN', p: [mx, 9.4, mz] },
     { t: 'Douglas College', s: 'engineering associate', p: [dx + 3, 9.5, dz - 2.2] },
   ];
 
