@@ -1028,10 +1028,23 @@ export function buildCity(scene) {
     for (const [ax, az] of [[-1.5, -4.6], [1.6, -4.6]]) { lit.box(tc(7) + ax, 0, tc(3) + az, 0.12, 2.2, 0.12, 0x333844); addLight(tc(7) + ax, 2.3, tc(3) + az, 0xffe0b0, 2); }
     addPool(tc(7), tc(3) - 4.6, 3, warm);
   }
-  { // Douglas College
-    addB(dx - 1, dz + 1.8, 6, 3.6, 3.8, D_EDU, 4, 0.8);
-    addB(dx + 3, dz - 2.2, 2, 2, 7.2, D_EDU, 4, 0.5);
-    for (let k = 0; k < 6; k++) lit.cone(dx - 3.5 + k * 1.4, 0, dz - 2.6, 0.7, 2 + (k % 2) * 0.6, 5, 0x1d3a38).box(dx - 3.5 + k * 1.4, 0, dz - 2.6, 0.2, 0.6, 0.2, 0x2a1e18);
+  { // Douglas College, New Westminster (700 Royal Ave): a stepped campus block with a glass atrium skylight
+    addB(dx, dz + 1.4, 9, 5.6, 2.4, D_EDU, 4, 0.8);
+    addB(dx + 0.6, dz - 0.6, 7.4, 4.2, 4.6, D_EDU, 4, 0.75);
+    addB(dx + 1.2, dz - 2.2, 5.4, 2.6, 6.8, D_EDU, 4, 0.6);
+    glo.prism(dx - 2.4, 2.4, dz + 2.2, 2.8, 1.2, 2.4, 0x8fd0f0).prism(dx + 3.2, 4.6, dz + 0.2, 1.4, 0.8, 1.6, 0x8fd0f0);
+    addLight(dx - 2.4, 3.2, dz + 2.2, 0xbfe8ff, 2.6);
+    const dt = canvasTex(208, 32, (g, w, h) => {
+      g.fillStyle = '#10141f'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f0ece4'; g.font = "bold 16px 'Silkscreen', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('DOUGLAS COLLEGE', w / 2, h / 2 + 1);
+    });
+    dt.minFilter = THREE.NearestFilter; dt.generateMipmaps = false;
+    const ds = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 0.95), new THREE.MeshBasicMaterial({ map: dt }));
+    ds.position.set(dx + 0.6, 1.2, dz + 4.23); scene.add(ds);
+    document.fonts && document.fonts.ready.then(() => dt.userData.redraw());
+    for (const [ax, az] of [[-5, 3], [-5, -0.5], [5, 3.4], [5, -3.6]]) lit.cone(dx + ax, 0, dz + az, 0.8, 2.4, 5, 0x1d3a38).box(dx + ax, 0, dz + az, 0.2, 0.6, 0.2, 0x2a1e18);
+    addPool(dx, dz + 5, 4, warm);
   }
   sublabels.education = [
     { t: 'UBC <em>· BASc CPEN</em>', s: 'ladner clock tower', p: [ux, UH + 4.2, uz] },
@@ -1039,7 +1052,7 @@ export function buildCity(scene) {
     { t: 'IKB Learning Centre', s: 'the old main library', p: [kx, 11.5, kz + 3.4] },
     { t: "Engineers' Cairn", s: 'ERTW', p: [ex, 4.2, ez] },
     { t: 'MacLeod <em>· ECE</em>', s: 'home of CPEN', p: [mx, 9.4, mz] },
-    { t: 'Douglas College', s: 'engineering associate', p: [dx + 3, 9.5, dz - 2.2] },
+    { t: 'Douglas College', s: 'new westminster · eng. associate', p: [dx + 0.6, 6.2, dz + 1] },
   ];
 
   // ======== ABOUT: the home block
