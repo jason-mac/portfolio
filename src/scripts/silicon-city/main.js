@@ -1,6 +1,6 @@
 // Silicon City: app shell. Low-res renderer + retro post pass, cinematic camera, district UI.
 import * as THREE from 'three';
-import { buildCity, U, DISTRICTS, WALL } from './city.js';
+import { buildCity, U, DISTRICTS, WALL, N, PITCH, DRIVE, sl } from './city.js';
 
 THREE.ColorManagement.enabled = false;
 
@@ -106,7 +106,7 @@ function start() {
   function desired(key, out, dt = 0) {
     if (key === 'follow' && followIdx >= 0) {
       const p = world.packets.list[followIdx];
-      followDir.lerp(p.dir, 1 - Math.exp(-dt * 2.6)).normalize();
+      followDir.lerp(p.dir, 1 - Math.exp(-dt * (p.manual ? 7 : 2.6))).normalize(); // snappier while you steer
       out.tx = p.pos.x + p.dir.x * 3; out.ty = 1.4; out.tz = p.pos.z + p.dir.z * 3;
       out.yaw = Math.atan2(-followDir.x, -followDir.z) + userYaw;
       out.pitch = clamp(0.4 + userPitch, 0.08, 1.3); out.dist = 21 * userZoom;
@@ -137,7 +137,8 @@ function start() {
       if (u >= 1) flight = null;
     } else {
       const k = 1 - Math.exp(-dt * (mode === 'follow' ? 5 : 6));
-      const ky = 1 - Math.exp(-dt * (mode === 'follow' ? 2.8 : 6));
+      const driving = mode === 'follow' && followIdx >= 0 && world.packets.list[followIdx].manual;
+      const ky = 1 - Math.exp(-dt * (driving ? 7 : mode === 'follow' ? 2.8 : 6));
       cs.tx += (d.tx - cs.tx) * k; cs.ty += (d.ty - cs.ty) * k; cs.tz += (d.tz - cs.tz) * k;
       cs.yaw += angDiff(cs.yaw, d.yaw) * ky; cs.pitch += (d.pitch - cs.pitch) * k; cs.dist += (d.dist - cs.dist) * k;
     }
@@ -253,6 +254,7 @@ function start() {
   }
   function startFollow(i, opts = {}) {
     if (mode !== 'follow') { userYaw = 0; userPitch = 0; userZoom = 1; }
+    if (followIdx >= 0 && followIdx !== i) { world.packets.release(world.packets.list[followIdx]); endRun(); }
     followIdx = i; mode = 'follow'; active = 'follow';
     followDir.copy(world.packets.list[i].dir);
     panelOpen = false; panel.classList.remove('open'); homeCard.classList.add('hide');
@@ -264,15 +266,84 @@ function start() {
   }
   function stopFollow(goHome) {
     if (mode !== 'follow') return;
+    world.packets.release(world.packets.list[followIdx]); endRun();
     followIdx = -1; mode = 'home'; active = 'home'; marker.visible = false; followEl.classList.remove('on'); fovT = 46;
     if (goHome) go('home');
   }
+  const hudText = (el, s) => { if (el.textContent !== s) el.textContent = s; };
+  const ARROWS = ['↑', '→', '↓', '←'];
   function updateFollowHud() {
     if (followIdx < 0) return;
     const p = world.packets.list[followIdx];
-    $('#fid').textContent = '0x' + (p.id + 0x40).toString(16).toUpperCase().padStart(2, '0');
-    $('#froute').textContent = `router (${p.from[0]},${p.from[1]}) → (${p.to[0]},${p.to[1]}) · ${p.hops} hops`;
+    hudText($('#fid'), '0x' + (p.id + 0x40).toString(16).toUpperCase().padStart(2, '0'));
+    let route, clock = '';
+    if (!p.manual) route = `router (${p.from[0]},${p.from[1]}) → (${p.to[0]},${p.to[1]}) · ${p.hops} hops · arrows to steer`;
+    else if (game.over) route = `time's up · ${game.score} delivered · best ${game.best} · steer to retry`;
+    else {
+      // where the target is, seen from the next junction, in the same frame the arrow keys use
+      const [fx, fz] = viewFwd(p), dx = game.tgt[0] - p.to[0], dz = game.tgt[1] - p.to[1];
+      const ahead = dx * fx + dz * fz, right = -dx * fz + dz * fx;
+      const where = [ahead > 0 ? `${ahead} ahead` : ahead < 0 ? `${-ahead} behind` : '', right > 0 ? `${right} right` : right < 0 ? `${-right} left` : '']
+        .filter(Boolean).join(' ') || 'next stop';
+      const q = p.want ? [0, 1, 2, 3].find((k) => { const [x, z] = turnRight(fx, fz, k); return x === p.want[0] && z === p.want[1]; }) : -1;
+      route = `deliver to (${game.tgt[0]},${game.tgt[1]}) · ${where}${q >= 0 ? ` · next ${ARROWS[q]}` : ''}`;
+      clock = `${game.left.toFixed(1)}s · ${game.score} delivered`;
+    }
+    hudText($('#froute'), route); hudText($('#ftime'), clock);
   }
+
+  // ---------------------------------------------------------------- minigame: steer your packet to the lit router
+  const game = { on: false, over: false, score: 0, left: 0, tgt: [0, 0], best: 0, flash: 0 };
+  try { game.best = +localStorage.getItem('sc-best') || 0; } catch (_) { /* storage blocked */ }
+  const beacon = new THREE.Group();
+  const bbeam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.8, 60, 8, 1, true).translate(0, 30, 0), // drawn through buildings, like a waypoint
+    new THREE.MeshBasicMaterial({ color: 0xffb867, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false }));
+  bbeam.renderOrder = 10;
+  const bpad = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.8, 4, 1).rotateX(-Math.PI / 2).translate(0, 0.15, 0),
+    new THREE.MeshBasicMaterial({ color: 0xffb867, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  beacon.add(bbeam, bpad); beacon.visible = false; scene.add(beacon);
+  const turnRight = (x, z, k) => { for (let i = 0; i < k; i++) [x, z] = [-z, x]; return [x, z]; };
+  function viewFwd(p) { // the packet's heading turned by however far the view has been dragged, in whole quarter turns
+    const k = ((Math.round(-userYaw / (Math.PI / 2)) % 4) + 4) % 4;
+    return turnRight(p.head[0], p.head[1], k);
+  }
+  function pickTarget(p) { // each new target: the packet speeds up, the time allowed per block tightens, banked time caps at 25s
+    const [a, b] = p.to;
+    let c, d, D;
+    do { c = Math.floor(Math.random() * (N + 1)); d = Math.floor(Math.random() * (N + 1)); D = Math.abs(c - a) + Math.abs(d - b); } while (D < 4 || D > 11);
+    game.tgt = [c, d];
+    p.speed = DRIVE * Math.min(1.9, 1 + game.score * 0.06);
+    game.left = Math.min(25, game.left + D * (PITCH / p.speed) * Math.max(1.15, 1.6 - game.score * 0.03) + 1.5);
+    beacon.position.set(sl(c), 0, sl(d)); beacon.visible = true;
+  }
+  function endRun() { game.on = false; game.over = false; beacon.visible = false; }
+  function steer(q) { // q: quarter turns to the right of where the view faces (0 straight, 1 right, 2 back, 3 left)
+    if (mode !== 'follow' || followIdx < 0) return;
+    const p = world.packets.list[followIdx];
+    world.packets.drive(p);
+    if (!game.on || game.over) { game.on = true; game.over = false; game.score = 0; game.left = 0; pickTarget(p); }
+    const [fx, fz] = viewFwd(p);
+    p.want = turnRight(fx, fz, q);
+    updateFollowHud();
+  }
+  world.packets.onJunction = (p, a, b) => {
+    if (!game.on || game.over || world.packets.list[followIdx] !== p) return;
+    if (a !== game.tgt[0] || b !== game.tgt[1]) return;
+    game.score++; game.flash = 0.7; followEl.classList.add('hit');
+    if (game.score > game.best) { game.best = game.score; try { localStorage.setItem('sc-best', String(game.best)); } catch (_) { /* storage blocked */ } }
+    pickTarget(p);
+  };
+  function tickGame(dt) {
+    if (game.on && !game.over && (game.left -= dt) <= 0) {
+      game.left = 0; game.over = true; beacon.visible = false;
+      if (followIdx >= 0) world.packets.list[followIdx].speed = DRIVE;
+    }
+    if (game.flash > 0 && (game.flash -= dt) <= 0) followEl.classList.remove('hit');
+    if (beacon.visible) { bbeam.material.opacity = 0.3 + 0.18 * Math.sin(time * 5); bpad.rotation.y += dt * 1.2; }
+    if (mode === 'follow') updateFollowHud();
+  }
+  document.querySelectorAll('[data-steer]').forEach((b) => b.addEventListener('click', () => steer(+b.dataset.steer)));
+  const STEER_KEYS = { arrowup: 0, w: 0, arrowright: 1, d: 1, arrowdown: 2, s: 2, arrowleft: 3, a: 3 };
 
   // ---------------------------------------------------------------- pointer: hover, click, drag, zoom
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
@@ -324,7 +395,9 @@ function start() {
   addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (!introDone) { skipIntro(); return; }
-    if (e.key === 'Escape') { if (mode === 'follow') stopFollow(true); else go('home'); }
+    const sk = STEER_KEYS[e.key.toLowerCase()];
+    if (mode === 'follow' && sk !== undefined && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); steer(sk); }
+    else if (e.key === 'Escape') { if (mode === 'follow') stopFollow(true); else go('home'); }
     else if (/^[0-6]$/.test(e.key)) go(ORDER[+e.key]);
     else if (e.key === 'ArrowRight' && mode === 'district') step(1);
     else if (e.key === 'ArrowLeft' && mode === 'district') step(-1);
@@ -354,6 +427,7 @@ function start() {
     }
     mg.fillStyle = '#6fe0d6';
     for (const p of world.packets.list) mg.fillRect(Math.round(mx(p.pos.x)), Math.round(mz(p.pos.z)), 1, 1);
+    if (beacon.visible) { mg.fillStyle = '#ffb867'; mg.fillRect(Math.round(mx(beacon.position.x)) - 2, Math.round(mz(beacon.position.z)) - 2, 5, 5); }
     if (followIdx >= 0) { const p = world.packets.list[followIdx]; mg.fillStyle = '#fff'; mg.fillRect(Math.round(mx(p.pos.x)) - 1, Math.round(mz(p.pos.z)) - 1, 3, 3); }
     const cx = clamp(mx(camera.position.x), 3, MS - 3), cz = clamp(mz(camera.position.z), 3, MS - 3);
     const a = Math.atan2(cs.tz - camera.position.z, cs.tx - camera.position.x);
@@ -420,6 +494,7 @@ function start() {
     if (!introDone) runIntro(dt);
     if (mode === 'home' && !drag && introDone) homeYaw += dt * (reduced ? 0.008 : 0.035);
     world.update(time, dt, packetAlpha);
+    tickGame(dt);
     if (followIdx >= 0) { const p = world.packets.list[followIdx]; marker.position.set(p.pos.x, 0.55, p.pos.z); marker.rotation.y = -Math.atan2(p.dir.z, p.dir.x); mhalo.scale.setScalar(1 + 0.15 * Math.sin(time * 9)); }
     if (introDone || mode !== 'home') applyCamera(dt);
     else {

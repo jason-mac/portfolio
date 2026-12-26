@@ -30,6 +30,7 @@ export const MOON_SKY = new V3(-0.12, 0.125, -1).normalize();
 export const N = 10, PITCH = 12, HALF = 60, WALL = 63.5;
 export const tc = (i) => -HALF + PITCH * (i + 0.5); // tile centre
 export const sl = (k) => -HALF + PITCH * k;         // street line
+export const DRIVE = 13;                            // speed of a packet you are steering
 
 export const DISTRICTS = [
   { key: 'work', idx: 1, name: 'Work', sub: 'inference district', tiles: [3, 4, 6, 6], top: 26, label: [-2, 31, 4] },
@@ -254,7 +255,7 @@ function canvasTex(w, h, draw) {
 // ---------------------------------------------------------------- moving systems
 class Packets {
   constructor(scene, count, R) {
-    this.R = R; this.T = 11; this.n = count; this.list = []; this.delivered = 0;
+    this.R = R; this.T = 11; this.n = count; this.list = []; this.delivered = 0; this.onJunction = null;
     const T = this.T;
     this.lp = new Float32Array(count * T * 2 * 3); this.lc = new Float32Array(count * T * 2 * 3);
     const lg = new THREE.BufferGeometry();
@@ -275,7 +276,8 @@ class Packets {
     for (let i = 0; i < count; i++) {
       const amber = R() < 0.22;
       const p = { id: i, col: amber ? new THREE.Color(1.0, 0.66, 0.3) : new THREE.Color(0.32, 0.95, 0.86), pts: [], lens: [], total: 0, s: 0,
-        speed: 8 + R() * 7, hist: [], acc: 0, pos: new V3(), dir: new V3(1, 0, 0), from: [0, 0], to: [0, 0], hops: 0 };
+        speed: 8 + R() * 7, hist: [], acc: 0, pos: new V3(), dir: new V3(1, 0, 0), from: [0, 0], to: [0, 0], hops: 0,
+        manual: false, want: null, head: [1, 0], base: 0 };
       const a = Math.floor(R() * 11), b = Math.floor(R() * 11);
       this.route(p, a, b);
       p.s = R() * p.total * 0.9;
@@ -300,6 +302,40 @@ class Packets {
     }
     p.s = 0;
   }
+  // ---- steering: a driven packet runs one block at a time and turns where it is told at each junction
+  leg(p, ga, gb, a, b, hx, hz) { // straight run in grid units from (ga, gb) to junction (a, b), heading (hx, hz)
+    const ox = -hz * 0.65, oz = hx * 0.65;
+    const x0 = sl(ga) + ox, z0 = sl(gb) + oz, x1 = sl(a) + ox, z1 = sl(b) + oz;
+    const L = Math.max(1e-3, Math.hypot(x1 - x0, z1 - z0));
+    p.pts = [[x0, z0, x1, z1, hx, hz]]; p.lens = [L]; p.total = L; p.s = 0;
+    p.to = [a, b]; p.head = [hx, hz];
+  }
+  drive(p) { // take the wheel: cut the current route at the next junction ahead
+    if (p.manual) return;
+    let acc = 0, i = 0;
+    while (i < p.pts.length - 1 && p.s > acc + p.lens[i]) acc += p.lens[i++];
+    const q = p.pts[i], f = Math.min(1, Math.max(0, (p.s - acc) / p.lens[i]));
+    const hx = Math.round(q[4]), hz = Math.round(q[5]);
+    const gx = (q[0] + hz * 0.65 + (q[2] - q[0]) * f + HALF) / PITCH; // undo the lane offset
+    const gz = (q[1] - hx * 0.65 + (q[3] - q[1]) * f + HALF) / PITCH;
+    const ahead = (g, h) => Math.min(N, Math.max(0, h > 0 ? Math.ceil(g + 0.1) : h < 0 ? Math.floor(g - 0.1) : Math.round(g)));
+    p.manual = true; p.want = null; p.base = p.speed; p.speed = DRIVE;
+    p.from = [Math.round(gx), Math.round(gz)];
+    this.leg(p, gx, gz, ahead(gx, hx), ahead(gz, hz), hx, hz);
+  }
+  release(p) { // hand it back to the router: it finishes this block, then picks a random route again
+    if (!p.manual) return;
+    p.manual = false; p.want = null; p.speed = p.base;
+  }
+  turn(p, a, b) { // at junction (a, b): the wanted way if the grid allows it, else straight, right, left, back
+    const [hx, hz] = p.head, w = p.want; p.want = null;
+    for (const o of [w, [hx, hz], [-hz, hx], [hz, -hx], [-hx, -hz]]) {
+      if (!o) continue;
+      const na = a + o[0], nb = b + o[1];
+      if (na < 0 || na > N || nb < 0 || nb > N) continue;
+      p.from = [a, b]; this.leg(p, a, b, na, nb, o[0], o[1]); return;
+    }
+  }
   sample(p, s, out) {
     let acc = 0;
     for (let i = 0; i < p.pts.length; i++) {
@@ -319,7 +355,11 @@ class Packets {
     for (const p of this.list) {
       const step = p.speed * dt;
       p.s += step;
-      if (p.s >= p.total) { this.delivered++; const [c, d] = p.to; const over = p.s - p.total; this.route(p, c, d); p.s = over; }
+      if (p.s >= p.total) {
+        const [c, d] = p.to; const over = p.s - p.total;
+        if (p.manual) { this.turn(p, c, d); p.s = over; if (this.onJunction) this.onJunction(p, c, d); }
+        else { this.delivered++; this.route(p, c, d); p.s = over; }
+      }
       this.sample(p, p.s, p.pos);
       p.acc += step;
       while (p.acc >= SP) { p.acc -= SP; p.hist.pop(); p.hist.unshift(p.pos.clone()); }
