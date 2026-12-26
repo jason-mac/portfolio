@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Fetch book covers once, at authoring time, so the live site never calls a
 // third party. For every book in src/content/books.ts without an image in
-// public/books/, this asks Open Library for a cover (by ISBN first, then by
-// title and author), saves it as public/books/<id>.jpg, and rewrites
+// public/books/, this asks Open Library for a cover (by cover id or ISBN,
+// then by title and author), saves it as public/books/<id>.jpg, and rewrites
 // src/content/covers.json with each image's size and dominant colour. The
 // page reads that file at build time; books with no entry get a generated cover.
+// A title search only counts when the title and first author match, and saved
+// images are scaled down to 400px wide.
 //
 //   node scripts/fetch-covers.mjs            fetch what is missing
 //   node scripts/fetch-covers.mjs --force    fetch every cover again
@@ -54,25 +56,55 @@ async function getImage(url) {
   return type.startsWith('image/') && buf.length > 2000 ? buf : null;
 }
 
+/** Lowercase letters and digits only, accents dropped. */
+const norm = (s) =>
+  String(s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/** A search hit counts only if its title and first author match the book. */
+function sameBook(book, doc) {
+  const want = norm(book.title);
+  const got = norm(doc.title);
+  const titleOk =
+    got.length >= 4 && (got.startsWith(want) || want.startsWith(got));
+  const last = norm(book.authors[0] ?? '')
+    .split(' ')
+    .pop();
+  const authorOk =
+    !last || (doc.author_name || []).some((a) => norm(a).includes(last));
+  return titleOk && authorOk;
+}
+
 async function searchCover(book) {
   const q = new URLSearchParams({
     title: book.title,
     author: book.authors[0] ?? '',
-    fields: 'title,cover_i',
-    limit: '5',
+    fields: 'title,author_name,cover_i',
+    limit: '10',
   });
   const res = await fetch(`https://openlibrary.org/search.json?${q}`, {
     headers: { 'User-Agent': UA },
   });
   if (!res.ok) return null;
   const data = await res.json();
-  const hit = (data.docs || []).find((d) => d.cover_i);
+  const hit = (data.docs || []).find((d) => d.cover_i && sameBook(book, d));
   return hit
     ? `https://covers.openlibrary.org/b/id/${hit.cover_i}-L.jpg?default=false`
     : null;
 }
 
 async function fetchCover(book) {
+  if (book.coverId) {
+    const buf = await getImage(
+      `https://covers.openlibrary.org/b/id/${book.coverId}-L.jpg?default=false`
+    );
+    if (buf) return { buf, how: `cover id ${book.coverId}` };
+    await sleep(400);
+  }
   if (book.isbn) {
     const isbn = book.isbn.replace(/[^0-9X]/gi, '');
     const buf = await getImage(
@@ -110,6 +142,22 @@ function imageSize(buf) {
     }
   }
   return null;
+}
+
+/** Shrink a saved cover to MAX_W wide (via macOS sips) to keep the repo small. */
+const MAX_W = 400;
+function shrink(file) {
+  const size = imageSize(readFileSync(file));
+  if (!size || size.width <= MAX_W) return;
+  try {
+    execFileSync(
+      'sips',
+      ['--resampleWidth', String(MAX_W), '-s', 'formatOptions', '82', file],
+      { stdio: 'ignore' }
+    );
+  } catch {
+    // keep the full-size image
+  }
 }
 
 function hasSips() {
@@ -168,6 +216,7 @@ function dominantColor(file) {
 
 // ---------------------------------------------------------------- run
 await mkdir(coverDir, { recursive: true });
+const sips = hasSips();
 const ids = new Set(BOOKS.map((b) => b.id));
 let fetched = 0;
 const missing = [];
@@ -180,7 +229,9 @@ if (!noFetch) {
     try {
       const hit = await fetchCover(book);
       if (hit) {
-        await writeFile(path.join(coverDir, `${book.id}.jpg`), hit.buf);
+        const file = path.join(coverDir, `${book.id}.jpg`);
+        await writeFile(file, hit.buf);
+        if (sips) shrink(file);
         fetched++;
         console.log(`saved (${hit.how})`);
       } else {
@@ -195,7 +246,6 @@ if (!noFetch) {
   }
 }
 
-const sips = hasSips();
 const out = {};
 for (const file of (await readdir(coverDir)).sort()) {
   const ext = path.extname(file).toLowerCase();

@@ -502,14 +502,18 @@ html:not(.js) .controls {
 }
 .spine-title {
   display: flex;
+  /* in vertical-rl the block axis runs right to left, so a column puts a
+     second line beside the first, the way two-line spines read */
+  flex-direction: column;
   writing-mode: vertical-rl;
   gap: 2px;
   font-family: var(--pix);
-  font-size: var(--f, 9px);
-  letter-spacing: 0.6px;
+  /* scale with the spine (--k is 0.8 on phones) so titles fit the same way */
+  font-size: max(7px, calc(var(--f, 9px) * var(--k)));
+  letter-spacing: calc(0.6px * var(--k));
   line-height: 1;
   text-transform: uppercase;
-  max-height: calc(var(--hpx) - 96px * var(--k));
+  max-height: calc(var(--hpx) - 104px * var(--k));
   overflow: hidden;
 }
 .spine-title span {
@@ -521,12 +525,12 @@ html:not(.js) .controls {
 .spine-by {
   writing-mode: vertical-rl;
   margin-top: auto;
-  font-size: 8.5px;
+  font-size: max(7px, calc(8.5px * var(--k)));
   line-height: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-height: calc(50px * var(--k));
+  max-height: calc(58px * var(--k));
   opacity: 0.72;
 }
 .spine-led {

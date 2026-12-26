@@ -1,1 +1,524 @@
-{}
+{
+  "algorithm-design": {
+    "src": "/books/algorithm-design.jpg",
+    "width": 400,
+    "height": 457,
+    "color": "#181415"
+  },
+  "aposd": {
+    "src": "/books/aposd.jpg",
+    "width": 400,
+    "height": 491,
+    "color": "#71b4cc"
+  },
+  "apue": {
+    "src": "/books/apue.jpg",
+    "width": 400,
+    "height": 495,
+    "color": "#f6f7f7"
+  },
+  "beej-net": {
+    "src": "/books/beej-net.jpg",
+    "width": 400,
+    "height": 492,
+    "color": "#265997"
+  },
+  "boyce-diprima": {
+    "src": "/books/boyce-diprima.jpg",
+    "width": 312,
+    "height": 400,
+    "color": "#0195bd"
+  },
+  "carrano-java": {
+    "src": "/books/carrano-java.jpg",
+    "width": 400,
+    "height": 500,
+    "color": "#2a4279"
+  },
+  "chemical-principles": {
+    "src": "/books/chemical-principles.jpg",
+    "width": 225,
+    "height": 300,
+    "color": "#4a322a"
+  },
+  "clrs": {
+    "src": "/books/clrs.jpg",
+    "width": 400,
+    "height": 455,
+    "color": "#faf9f9"
+  },
+  "cod-arm": {
+    "src": "/books/cod-arm.jpg",
+    "width": 400,
+    "height": 494,
+    "color": "#f9a63e"
+  },
+  "command-line-rust": {
+    "src": "/books/command-line-rust.jpg",
+    "width": 381,
+    "height": 500,
+    "color": "#f8f9f9"
+  },
+  "complex-analysis": {
+    "src": "/books/complex-analysis.jpg",
+    "width": 344,
+    "height": 475,
+    "color": "#051a24"
+  },
+  "continuous-delivery": {
+    "src": "/books/continuous-delivery.jpg",
+    "width": 375,
+    "height": 500,
+    "color": "#343233"
+  },
+  "cpp-concurrency": {
+    "src": "/books/cpp-concurrency.jpg",
+    "width": 400,
+    "height": 497,
+    "color": "#938b7a"
+  },
+  "crafting-interpreters": {
+    "src": "/books/crafting-interpreters.jpg",
+    "width": 400,
+    "height": 500,
+    "color": "#ede8d5"
+  },
+  "csapp": {
+    "src": "/books/csapp.jpg",
+    "width": 375,
+    "height": 500,
+    "color": "#111111"
+  },
+  "cultural-anthropology": {
+    "src": "/books/cultural-anthropology.jpg",
+    "width": 384,
+    "height": 500,
+    "color": "#584834"
+  },
+  "dbms": {
+    "src": "/books/dbms.jpg",
+    "width": 384,
+    "height": 500,
+    "color": "#272828"
+  },
+  "ddca-riscv": {
+    "src": "/books/ddca-riscv.jpg",
+    "width": 400,
+    "height": 491,
+    "color": "#faf9f9"
+  },
+  "ddia": {
+    "src": "/books/ddia.jpg",
+    "width": 381,
+    "height": 500,
+    "color": "#f9f9f9"
+  },
+  "design-patterns": {
+    "src": "/books/design-patterns.jpg",
+    "width": 318,
+    "height": 396,
+    "color": "#fbfbfa"
+  },
+  "distributed-systems": {
+    "src": "/books/distributed-systems.jpg",
+    "width": 400,
+    "height": 494,
+    "color": "#505050"
+  },
+  "dragon": {
+    "src": "/books/dragon.jpg",
+    "width": 330,
+    "height": 500,
+    "color": "#2e271a"
+  },
+  "effective-java": {
+    "src": "/books/effective-java.jpg",
+    "width": 400,
+    "height": 488,
+    "color": "#f9fcfc"
+  },
+  "effective-modern-cpp": {
+    "src": "/books/effective-modern-cpp.jpg",
+    "width": 386,
+    "height": 500,
+    "color": "#fcfafb"
+  },
+  "electric-circuits": {
+    "src": "/books/electric-circuits.jpg",
+    "width": 394,
+    "height": 500,
+    "color": "#eff1f1"
+  },
+  "elixir-in-action": {
+    "src": "/books/elixir-in-action.jpg",
+    "width": 382,
+    "height": 500,
+    "color": "#d8d8d5"
+  },
+  "gaddis-cpp": {
+    "src": "/books/gaddis-cpp.jpg",
+    "width": 400,
+    "height": 500,
+    "color": "#fcfcfa"
+  },
+  "gaddis-java": {
+    "src": "/books/gaddis-java.jpg",
+    "width": 400,
+    "height": 500,
+    "color": "#fcfcfb"
+  },
+  "gaddis-python": {
+    "src": "/books/gaddis-python.jpg",
+    "width": 400,
+    "height": 500,
+    "color": "#fefdfd"
+  },
+  "go-concurrency": {
+    "src": "/books/go-concurrency.jpg",
+    "width": 399,
+    "height": 500,
+    "color": "#fbfbfb"
+  },
+  "goodrich-cpp": {
+    "src": "/books/goodrich-cpp.jpg",
+    "width": 400,
+    "height": 494,
+    "color": "#155092"
+  },
+  "gopl": {
+    "src": "/books/gopl.jpg",
+    "width": 400,
+    "height": 496,
+    "color": "#fafbfd"
+  },
+  "griffiths": {
+    "src": "/books/griffiths.jpg",
+    "width": 400,
+    "height": 495,
+    "color": "#104f97"
+  },
+  "halliday": {
+    "src": "/books/halliday.jpg",
+    "width": 336,
+    "height": 400,
+    "color": "#080605"
+  },
+  "head-first-java": {
+    "src": "/books/head-first-java.jpg",
+    "width": 400,
+    "height": 463,
+    "color": "#f7f6f7"
+  },
+  "head-first-patterns": {
+    "src": "/books/head-first-patterns.jpg",
+    "width": 400,
+    "height": 463,
+    "color": "#f9f8f9"
+  },
+  "hibbeler": {
+    "src": "/books/hibbeler.jpg",
+    "width": 400,
+    "height": 464,
+    "color": "#f2f3f6"
+  },
+  "html-css": {
+    "src": "/books/html-css.jpg",
+    "width": 385,
+    "height": 484,
+    "color": "#39252c"
+  },
+  "intro-probability": {
+    "src": "/books/intro-probability.jpg",
+    "width": 240,
+    "height": 346,
+    "color": "#0554a6"
+  },
+  "javascript-jquery": {
+    "src": "/books/javascript-jquery.jpg",
+    "width": 400,
+    "height": 497,
+    "color": "#392b32"
+  },
+  "king-c": {
+    "src": "/books/king-c.jpg",
+    "width": 378,
+    "height": 475,
+    "color": "#f4f4f4"
+  },
+  "kr": {
+    "src": "/books/kr.jpg",
+    "width": 347,
+    "height": 500,
+    "color": "#f7f7f7"
+  },
+  "ladr": {
+    "src": "/books/ladr.jpg",
+    "width": 199,
+    "height": 300,
+    "color": "#fded8b"
+  },
+  "learn-opengl": {
+    "src": "/books/learn-opengl.jpg",
+    "width": 350,
+    "height": 500,
+    "color": "#2e2e2d"
+  },
+  "learning-ebpf": {
+    "src": "/books/learning-ebpf.jpg",
+    "width": 381,
+    "height": 500,
+    "color": "#fafaf9"
+  },
+  "learning-from-data": {
+    "src": "/books/learning-from-data.jpg",
+    "width": 313,
+    "height": 500,
+    "color": "#edeae7"
+  },
+  "learning-go": {
+    "src": "/books/learning-go.jpg",
+    "width": 381,
+    "height": 500,
+    "color": "#faf9f9"
+  },
+  "linear-circuit-analysis": {
+    "src": "/books/linear-circuit-analysis.jpg",
+    "width": 380,
+    "height": 475,
+    "color": "#302b27"
+  },
+  "lisp-small-pieces": {
+    "src": "/books/lisp-small-pieces.jpg",
+    "width": 365,
+    "height": 475,
+    "color": "#d77761"
+  },
+  "lkd": {
+    "src": "/books/lkd.jpg",
+    "width": 370,
+    "height": 475,
+    "color": "#f6f6f6"
+  },
+  "math-for-cs": {
+    "src": "/books/math-for-cs.jpg",
+    "width": 369,
+    "height": 500,
+    "color": "#060408"
+  },
+  "minix": {
+    "src": "/books/minix.jpg",
+    "width": 386,
+    "height": 500,
+    "color": "#b4b0ae"
+  },
+  "mla-handbook": {
+    "src": "/books/mla-handbook.jpg",
+    "width": 333,
+    "height": 500,
+    "color": "#fcfcfb"
+  },
+  "modern-os": {
+    "src": "/books/modern-os.jpg",
+    "width": 392,
+    "height": 500,
+    "color": "#ccb495"
+  },
+  "nand2tetris": {
+    "src": "/books/nand2tetris.jpg",
+    "width": 400,
+    "height": 450,
+    "color": "#344a6b"
+  },
+  "network-c": {
+    "src": "/books/network-c.jpg",
+    "width": 400,
+    "height": 492,
+    "color": "#343539"
+  },
+  "oo-thought-process": {
+    "src": "/books/oo-thought-process.jpg",
+    "width": 185,
+    "height": 238,
+    "color": "#f9fafb"
+  },
+  "ostep": {
+    "src": "/books/ostep.jpg",
+    "width": 333,
+    "height": 500,
+    "color": "#0a0a0a"
+  },
+  "pacheco": {
+    "src": "/books/pacheco.jpg",
+    "width": 400,
+    "height": 492,
+    "color": "#5391ce"
+  },
+  "physical-geology": {
+    "src": "/books/physical-geology.jpg",
+    "width": 386,
+    "height": 500,
+    "color": "#060707"
+  },
+  "pmpp": {
+    "src": "/books/pmpp.jpg",
+    "width": 400,
+    "height": 494,
+    "color": "#d4852f"
+  },
+  "prml": {
+    "src": "/books/prml.jpg",
+    "width": 370,
+    "height": 500,
+    "color": "#b28857"
+  },
+  "probabilistic-ml": {
+    "src": "/books/probabilistic-ml.jpg",
+    "width": 256,
+    "height": 300,
+    "color": "#02233d"
+  },
+  "probability-models": {
+    "src": "/books/probability-models.jpg",
+    "width": 334,
+    "height": 499,
+    "color": "#10180b"
+  },
+  "python-crash-course": {
+    "src": "/books/python-crash-course.jpg",
+    "width": 378,
+    "height": 499,
+    "color": "#f6f4cf"
+  },
+  "rosen": {
+    "src": "/books/rosen.jpg",
+    "width": 386,
+    "height": 500,
+    "color": "#712e28"
+  },
+  "semaphores": {
+    "src": "/books/semaphores.jpg",
+    "width": 400,
+    "height": 400,
+    "color": "#fbfbfd"
+  },
+  "stallings-os": {
+    "src": "/books/stallings-os.jpg",
+    "width": 364,
+    "height": 500,
+    "color": "#dab08f"
+  },
+  "stewart-multi": {
+    "src": "/books/stewart-multi.jpg",
+    "width": 400,
+    "height": 475,
+    "color": "#4851b0"
+  },
+  "stewart-single": {
+    "src": "/books/stewart-single.jpg",
+    "width": 400,
+    "height": 473,
+    "color": "#0296d9"
+  },
+  "stochastic-processes": {
+    "src": "/books/stochastic-processes.jpg",
+    "width": 304,
+    "height": 475,
+    "color": "#5e2f25"
+  },
+  "system-design": {
+    "src": "/books/system-design.jpg",
+    "width": 333,
+    "height": 500,
+    "color": "#363b63"
+  },
+  "tcpip": {
+    "src": "/books/tcpip.jpg",
+    "width": 393,
+    "height": 500,
+    "color": "#f8fafa"
+  },
+  "tdd-python": {
+    "src": "/books/tdd-python.jpg",
+    "width": 381,
+    "height": 500,
+    "color": "#f9f9f9"
+  },
+  "technical-communication": {
+    "src": "/books/technical-communication.jpg",
+    "width": 384,
+    "height": 500,
+    "color": "#141616"
+  },
+  "tipler": {
+    "src": "/books/tipler.jpg",
+    "width": 400,
+    "height": 477,
+    "color": "#f9f9f8"
+  },
+  "tlpi": {
+    "src": "/books/tlpi.jpg",
+    "width": 378,
+    "height": 500,
+    "color": "#fafafa"
+  },
+  "understanding-analysis": {
+    "src": "/books/understanding-analysis.jpg",
+    "width": 332,
+    "height": 500,
+    "color": "#fef383"
+  },
+  "understanding-deep-learning": {
+    "src": "/books/understanding-deep-learning.jpg",
+    "width": 400,
+    "height": 467,
+    "color": "#6699a7"
+  },
+  "understanding-linear-algebra": {
+    "src": "/books/understanding-linear-algebra.jpg",
+    "width": 354,
+    "height": 500,
+    "color": "#b3abac"
+  },
+  "university-physics-1": {
+    "src": "/books/university-physics-1.jpg",
+    "width": 387,
+    "height": 500,
+    "color": "#7caf50"
+  },
+  "university-physics-2": {
+    "src": "/books/university-physics-2.jpg",
+    "width": 387,
+    "height": 500,
+    "color": "#7caf50"
+  },
+  "university-physics-3": {
+    "src": "/books/university-physics-3.jpg",
+    "width": 387,
+    "height": 500,
+    "color": "#7caf50"
+  },
+  "unp": {
+    "src": "/books/unp.jpg",
+    "width": 339,
+    "height": 475,
+    "color": "#f8f9f9"
+  },
+  "valvano-2": {
+    "src": "/books/valvano-2.jpg",
+    "width": 260,
+    "height": 321,
+    "color": "#f67415"
+  },
+  "walls-mirrors": {
+    "src": "/books/walls-mirrors.jpg",
+    "width": 400,
+    "height": 500,
+    "color": "#cddaef"
+  },
+  "xinu": {
+    "src": "/books/xinu.jpg",
+    "width": 391,
+    "height": 500,
+    "color": "#4b2b27"
+  }
+}

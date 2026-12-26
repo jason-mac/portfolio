@@ -22,7 +22,9 @@ export default function Library({
   showCourses,
   cityHref = '/',
 }: Props) {
-  const { views, shelves: shown } = buildViews(books, shelves, covers);
+  const { views, shelves: shown } = buildViews(books, shelves, covers, {
+    showCourses,
+  });
   const pages = views.reduce((n, v) => n + (v.book.pages ?? 0), 0);
   return (
     <div className="lib" data-lib>
@@ -41,8 +43,8 @@ export default function Library({
             <p className="kicker">District 07 · The Stacks</p>
             <h1>Library</h1>
             <p className="lede">
-              Every book I have read, racked like memory. Pull a spine to read
-              its card.
+              Textbooks from class and books from after hours, racked like
+              memory. Pull a spine to read its card.
             </p>
           </div>
           <div className="stat">
@@ -65,7 +67,7 @@ export default function Library({
           <p className="empty">The shelves are empty for now.</p>
         ) : (
           <>
-            <Controls shelves={shown} views={views} />
+            <Controls shelves={shown} views={views} showCourses={showCourses} />
             <div className="stage">
               <div className="left">
                 <Stacks shelves={shown} views={views} />

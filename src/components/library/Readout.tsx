@@ -101,6 +101,13 @@ export function IndexCard({ views }: IndexProps) {
       (a, b) => (b.book.year ?? 0) - (a.book.year ?? 0) || a.order - b.order
     )
     .slice(0, 3);
+  // with no years to sort by, show the longest reads instead
+  const heaviest = latest.length
+    ? []
+    : views
+        .filter((v) => !v.book.reading && v.book.pages)
+        .sort((a, b) => (b.book.pages ?? 0) - (a.book.pages ?? 0))
+        .slice(0, 3);
   const row = (v: BookView, tag: string) => (
     <a key={v.book.id} href={`#book-${v.book.id}`} data-id={v.book.id}>
       <b>{tag}</b>
@@ -139,6 +146,14 @@ export function IndexCard({ views }: IndexProps) {
             <span className="glyph">latest</span>
             <div className="links">
               {latest.map((v) => row(v, String(v.book.year)))}
+            </div>
+          </>
+        )}
+        {heaviest.length > 0 && (
+          <>
+            <span className="glyph">heaviest</span>
+            <div className="links">
+              {heaviest.map((v) => row(v, `${v.book.pages}p`))}
             </div>
           </>
         )}

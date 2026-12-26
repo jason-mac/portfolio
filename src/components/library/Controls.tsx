@@ -4,10 +4,11 @@ import type { BookView } from './lib';
 interface Props {
   shelves: Shelf[];
   views: BookView[];
+  showCourses: boolean;
 }
 
 /** Shelf filter, search, sort and view switches. Hidden until the browse script runs. */
-export default function Controls({ shelves, views }: Props) {
+export default function Controls({ shelves, views, showCourses }: Props) {
   const hasYears = views.some((v) => v.book.year);
   const hasRatings = views.some((v) => v.book.rating);
   return (
@@ -34,7 +35,9 @@ export default function Controls({ shelves, views }: Props) {
           <input
             type="search"
             name="q"
-            placeholder="title, author, course"
+            placeholder={
+              showCourses ? 'title, author, course' : 'title, author'
+            }
             autoComplete="off"
             spellCheck={false}
             aria-label="Search the library"

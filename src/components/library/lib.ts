@@ -125,31 +125,44 @@ export function spineText(book: Book): string {
   return cut.length >= 4 ? cut : book.title;
 }
 
+/** Tallest spine, in px at desktop scale. The rack rows are 244px. */
+const MAX_H = 240;
+/** --k on phones (library.css), where spine type has a 7px floor. */
+const PHONE_K = 0.8;
+
 /**
- * Fit the spine title: one line if it fits, two lines on thick spines,
- * otherwise CSS cuts it with an ellipsis. Silkscreen capitals advance about
- * 0.74em each, plus the 0.6px letter spacing.
+ * Fit the spine title: one line if it fits, two lines on thicker spines, and
+ * the spine grows taller (up to MAX_H) to make room; past that CSS cuts the
+ * title with an ellipsis. Silkscreen capitals advance about 0.74em each, plus
+ * the 0.6px letter spacing; 104px of the spine goes to padding and the author.
  */
 export function spineLayout(book: Book, w: number, h: number) {
   const font = w >= 40 ? 10 : w >= 26 ? 9 : 8;
-  const room = h - 96;
-  const cap = Math.max(4, Math.floor(room / (font * 0.75 + 0.6)));
+  // per-letter advance in desktop px; on phones the 7px floor can make it longer
+  const adv = Math.max(
+    font * 0.75 + 0.6,
+    (Math.max(7, font * PHONE_K) * 0.75 + 0.6 * PHONE_K) / PHONE_K
+  );
+  const cap = Math.max(4, Math.floor((h - 104) / adv));
   const text = spineText(book).toUpperCase();
-  if (text.length <= cap || w < 30) return { lines: [text], font };
-  const words = text.split(' ');
-  let best: string[] = [text];
-  let bestScore = Infinity;
-  for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(' ');
-    const b = words.slice(i).join(' ');
-    const over = Math.max(0, a.length - cap) + Math.max(0, b.length - cap);
-    const score = over * 100 + Math.abs(a.length - b.length);
-    if (score < bestScore) {
-      bestScore = score;
-      best = [a, b];
+  let lines = [text];
+  if (text.length > cap && w >= 23 && text.includes(' ')) {
+    const words = text.split(' ');
+    let bestScore = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' ');
+      const b = words.slice(i).join(' ');
+      const over = Math.max(0, a.length - cap) + Math.max(0, b.length - cap);
+      const score = over * 100 + Math.abs(a.length - b.length);
+      if (score < bestScore) {
+        bestScore = score;
+        lines = [a, b];
+      }
     }
   }
-  return { lines: best, font };
+  const longest = Math.max(...lines.map((l) => l.length));
+  const need = Math.ceil(104 + longest * adv);
+  return { lines, font, h: Math.max(h, Math.min(MAX_H, need)) };
 }
 
 /**
@@ -190,7 +203,8 @@ const LOST = '_unshelved';
 export function buildViews(
   books: Book[],
   shelves: Shelf[],
-  covers: CoverMap
+  covers: CoverMap,
+  { showCourses = true }: { showCourses?: boolean } = {}
 ): { views: BookView[]; shelves: Shelf[] } {
   // A book whose shelf key matches no shelf still shows up, on a spare shelf.
   const known = new Set(shelves.map((s) => s.key));
@@ -208,8 +222,9 @@ export function buildViews(
         ? { width: 400, height: 600, ...found, src: book.cover }
         : found;
       const [bg, fg] = colorsFor(book, cover);
-      const [w, h] = sizeFor(book);
-      const spine = spineLayout(book, w, h);
+      const [w, h0] = sizeFor(book);
+      const spine = spineLayout(book, w, h0);
+      const h = spine.h;
       views.push({
         book,
         shelf,
@@ -233,7 +248,8 @@ export function buildViews(
           book.edition,
           shelf.name,
           book.year,
-          ...(book.courses ?? []),
+          // hidden course codes must not match a search either
+          ...(showCourses ? (book.courses ?? []) : []),
         ]
           .filter(Boolean)
           .join(' ')
