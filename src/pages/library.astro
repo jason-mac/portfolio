@@ -1,0 +1,48 @@
+---
+// /library: the books I have read, on pixel shelves. The page is static HTML
+// rendered from React components; a small script adds browsing.
+import Library from '../components/library/Library';
+import type { CoverMap } from '../components/library/lib';
+import { BOOKS, SHELVES, SHOW_COURSES } from '../content/books';
+import covers from '../content/covers.json';
+import '../styles/library.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Library · Jason Mac</title>
+    <meta
+      name="description"
+      content="The books Jason Mac has read, racked on pixel shelves in Silicon City."
+    />
+    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <Library
+      books={BOOKS}
+      shelves={SHELVES}
+      covers={covers as CoverMap}
+      showCourses={SHOW_COURSES}
+      cityHref="/?view=library"
+    />
+    <script>
+      import '../components/library/browse';
+    </script>
+  </body>
+</html>
