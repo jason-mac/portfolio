@@ -30,6 +30,7 @@ export default function HomeCard() {
         <a href={RESUME} target="_blank" rel="noopener">
           resume.pdf
         </a>
+        <a href="/library">library</a>
         <a href="/classic">classic site</a>
       </div>
     </div>
