@@ -6,7 +6,7 @@ export const GITHUB = 'https://github.com/jason-mac';
 export const LINKEDIN = 'https://linkedin.com/in/jasonvanmac';
 export const RESUME = '/resume.pdf';
 /** Shown in the home section and the education stats. */
-export const GPA = '88.6%';
+export const GPA = '88.7%';
 
 export interface ContactLink {
   label: string;
