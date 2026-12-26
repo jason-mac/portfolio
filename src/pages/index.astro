@@ -162,7 +162,7 @@
   #follow b { font-weight: 400; color: var(--teal); }
   #follow button { background: none; border: 1px solid rgba(255,255,255,0.2); padding: 4px 8px; font-family: var(--pix); font-size: 10px; cursor: pointer; text-transform: uppercase; }
   #follow button:hover { border-color: var(--amber); color: var(--amber); }
-  #follow { transition: border-color .25s, box-shadow .25s; }
+  #follow { transition: border-color .25s, box-shadow .25s; width: max-content; max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; row-gap: 8px; }
   #follow.hit { border-color: var(--amber); box-shadow: 0 0 22px rgba(255,184,103,0.45); }
   #ftime { color: var(--amber); }
   #ftime:empty { display: none; }
@@ -208,6 +208,7 @@
     #hud { display: none; }
     #follow { top: auto; bottom: 14px; font-size: 9.5px; flex-wrap: wrap; justify-content: center; white-space: normal; text-align: center; width: calc(100vw - 20px); gap: 8px 12px; }
     #follow .fpad button { min-width: 44px; min-height: 36px; font-size: 14px; }
+    #follow > button { min-height: 36px; }
     .dl { font-size: 9.5px; padding: 4px 6px 3px; }
     .dl small { display: none; }
     .sl small { display: none; }
@@ -368,7 +369,7 @@
   <canvas id="mini" width="132" height="132" title="Die floorplan: click a district"></canvas>
 </div>
 
-<div id="follow" role="status"><span>riding packet <b id="fid">0x00</b></span><span id="froute">—</span><span id="ftime" aria-hidden="true"></span><span class="fpad" aria-label="steer"><button type="button" data-steer="3" aria-label="turn left">←</button><button type="button" data-steer="0" aria-label="go straight">↑</button><button type="button" data-steer="1" aria-label="turn right">→</button><button type="button" data-steer="2" aria-label="turn around">↓</button></span><button id="fstop">stop (esc)</button></div>
+<div id="follow" role="status"><span>riding packet <b id="fid">0x00</b></span><span id="froute">—</span><span id="ftime" aria-hidden="true"></span><span class="fpad" aria-label="steer"><button type="button" data-steer="3" aria-label="turn left">←</button><button type="button" data-steer="0" aria-label="go straight">↑</button><button type="button" data-steer="1" aria-label="turn right">→</button><button type="button" data-steer="2" aria-label="turn around">↓</button></span><button type="button" id="fpause">pause (space)</button><button id="fstop">stop (esc)</button></div>
 <div id="tip"></div>
 
 <div id="intro"><div class="t"><h1>SILICON CITY</h1><p>jason mac · an ai chip, asleep</p><div class="boot" id="boot">powering on the die…</div></div></div>

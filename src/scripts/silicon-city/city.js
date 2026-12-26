@@ -277,7 +277,7 @@ class Packets {
       const amber = R() < 0.22;
       const p = { id: i, col: amber ? new THREE.Color(1.0, 0.66, 0.3) : new THREE.Color(0.32, 0.95, 0.86), pts: [], lens: [], total: 0, s: 0,
         speed: 8 + R() * 7, hist: [], acc: 0, pos: new V3(), dir: new V3(1, 0, 0), from: [0, 0], to: [0, 0], hops: 0,
-        manual: false, want: null, head: [1, 0], base: 0 };
+        manual: false, want: null, head: [1, 0], base: 0, hold: false };
       const a = Math.floor(R() * 11), b = Math.floor(R() * 11);
       this.route(p, a, b);
       p.s = R() * p.total * 0.9;
@@ -324,6 +324,7 @@ class Packets {
     this.leg(p, gx, gz, ahead(gx, hx), ahead(gz, hz), hx, hz);
   }
   release(p) { // hand it back to the router: it finishes this block, then picks a random route again
+    p.hold = false;
     if (!p.manual) return;
     p.manual = false; p.want = null; p.speed = p.base;
   }
@@ -353,7 +354,7 @@ class Packets {
   update(dt, alpha) {
     const T = this.T, SP = 0.75;
     for (const p of this.list) {
-      const step = p.speed * dt;
+      const step = p.hold ? 0 : p.speed * dt; // a paused packet waits where it is
       p.s += step;
       if (p.s >= p.total) {
         const [c, d] = p.to; const over = p.s - p.total;

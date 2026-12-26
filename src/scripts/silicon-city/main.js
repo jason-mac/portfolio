@@ -106,7 +106,10 @@ function start() {
   function desired(key, out, dt = 0) {
     if (key === 'follow' && followIdx >= 0) {
       const p = world.packets.list[followIdx];
-      followDir.lerp(p.dir, 1 - Math.exp(-dt * (p.manual ? 7 : 2.6))).normalize(); // snappier while you steer
+      // turn the chase direction by angle, not by lerping the vector, so a full U-turn swings round instead of sticking
+      const a0 = Math.atan2(followDir.z, followDir.x);
+      const a1 = a0 + angDiff(a0, Math.atan2(p.dir.z, p.dir.x)) * (1 - Math.exp(-dt * (p.manual ? 7 : 2.6))); // snappier while you steer
+      followDir.set(Math.cos(a1), 0, Math.sin(a1));
       out.tx = p.pos.x + p.dir.x * 3; out.ty = 1.4; out.tz = p.pos.z + p.dir.z * 3;
       out.yaw = Math.atan2(-followDir.x, -followDir.z) + userYaw;
       out.pitch = clamp(0.4 + userPitch, 0.08, 1.3); out.dist = 21 * userZoom;
@@ -246,7 +249,7 @@ function start() {
   const mhalo = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.75, 1.0), new THREE.MeshBasicMaterial({ color: 0x2a8f88, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
   const mbeam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.6, 9, 6, 1, true).translate(0, 4.5, 0), new THREE.MeshBasicMaterial({ color: 0x2a8f88, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   marker.add(mcore, mhalo, mbeam); marker.visible = false; scene.add(marker);
-  const followEl = $('#follow');
+  const followEl = $('#follow'), pauseBtn = $('#fpause');
   function pickVisiblePacket() {
     let best = 0, bs = -1;
     world.packets.list.forEach((p, i) => { const s = p.total - p.s; if (s > bs) { bs = s; best = i; } });
@@ -289,7 +292,8 @@ function start() {
       route = `deliver to (${game.tgt[0]},${game.tgt[1]}) · ${where}${q >= 0 ? ` · next ${ARROWS[q]}` : ''}`;
       clock = `${game.left.toFixed(1)}s · ${game.score} delivered`;
     }
-    hudText($('#froute'), route); hudText($('#ftime'), clock);
+    if (p.hold) clock = clock ? `paused · ${clock}` : 'paused';
+    hudText($('#froute'), route); hudText($('#ftime'), clock); hudText(pauseBtn, p.hold ? 'resume (space)' : 'pause (space)');
   }
 
   // ---------------------------------------------------------------- minigame: steer your packet to the lit router
@@ -324,6 +328,7 @@ function start() {
     if (!game.on || game.over) { game.on = true; game.over = false; game.score = 0; game.left = 0; pickTarget(p); }
     const [fx, fz] = viewFwd(p);
     p.want = turnRight(fx, fz, q);
+    if (p.hold) setHold(false); // steering also ends the pause
     updateFollowHud();
   }
   world.packets.onJunction = (p, a, b) => {
@@ -334,7 +339,8 @@ function start() {
     pickTarget(p);
   };
   function tickGame(dt) {
-    if (game.on && !game.over && (game.left -= dt) <= 0) {
+    const held = followIdx >= 0 && world.packets.list[followIdx].hold; // the clock stops while you look around
+    if (game.on && !game.over && !held && (game.left -= dt) <= 0) {
       game.left = 0; game.over = true; beacon.visible = false;
       if (followIdx >= 0) world.packets.list[followIdx].speed = DRIVE;
     }
@@ -342,7 +348,16 @@ function start() {
     if (beacon.visible) { bbeam.material.opacity = 0.3 + 0.18 * Math.sin(time * 5); bpad.rotation.y += dt * 1.2; }
     if (mode === 'follow') updateFollowHud();
   }
-  document.querySelectorAll('[data-steer]').forEach((b) => b.addEventListener('click', () => steer(+b.dataset.steer)));
+  // ---------------------------------------------------------------- pause: freeze your packet and look around
+  function setHold(on) {
+    if (followIdx < 0) return;
+    world.packets.list[followIdx].hold = on;
+    if (!on) { userYaw = 0; userPitch = 0; userZoom = 1; } // back to the chase view
+    updateFollowHud();
+  }
+  // a mouse click leaves focus on the button, where Space would press it again, so drop focus after pointer clicks
+  document.querySelectorAll('[data-steer]').forEach((b) => b.addEventListener('click', (e) => { steer(+b.dataset.steer); if (e.detail) b.blur(); }));
+  pauseBtn.addEventListener('click', (e) => { if (followIdx >= 0) setHold(!world.packets.list[followIdx].hold); if (e.detail) pauseBtn.blur(); });
   const STEER_KEYS = { arrowup: 0, w: 0, arrowright: 1, d: 1, arrowdown: 2, s: 2, arrowleft: 3, a: 3 };
 
   // ---------------------------------------------------------------- pointer: hover, click, drag, zoom
@@ -396,7 +411,9 @@ function start() {
     if (e.target.closest && e.target.closest('input,textarea')) return;
     if (!introDone) { skipIntro(); return; }
     const sk = STEER_KEYS[e.key.toLowerCase()];
-    if (mode === 'follow' && sk !== undefined && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); steer(sk); }
+    if (mode === 'follow' && e.key === ' ' && !(e.target.closest && e.target.closest('button, a'))) { // a focused button keeps Space for itself
+      e.preventDefault(); if (!e.repeat) setHold(!world.packets.list[followIdx].hold);
+    } else if (mode === 'follow' && sk !== undefined && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); steer(sk); }
     else if (e.key === 'Escape') { if (mode === 'follow') stopFollow(true); else go('home'); }
     else if (/^[0-6]$/.test(e.key)) go(ORDER[+e.key]);
     else if (e.key === 'ArrowRight' && mode === 'district') step(1);
